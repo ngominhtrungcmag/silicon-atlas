@@ -15,3 +15,7 @@ Catalog expanded; selected vendor specifications, share links, public Blender re
 ## v0.2.4 progress
 
 Expanded provider reference observations, source registry, dataset-aware labels and a private-staging Geekbench API adapter. Remaining: request authorized Geekbench key and reuse permission, verify provider payload, import native HIP/oneAPI and more CPU cohorts, review full Blender archive, and verify MLPerf result rights/system mapping.
+
+## v0.2.5 progress
+
+Catalog and version-specific public observations refreshed, default benchmark moved to Blender 5.3.0. Still outstanding: raw snapshot ingestion, native AMD HIP and Intel oneAPI exact-version cohorts, representative CPU medians, Geekbench authorization, MLPerf system-level data modeling, and regular refresh workflow.

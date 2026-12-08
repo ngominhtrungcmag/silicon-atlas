@@ -13,3 +13,7 @@ The separate blender-reference.json contains provider medians observed from the 
 ## Multi-provider reference observations (v0.2.4)
 
 Additional rows in data/additional-references.json carry an explicit datasetId, provider, original device name, source, license, observed date and limitation note. Only matching provider, suite/version, workload, aggregation, unit, backend, OS and configuration may share a dataset ID. GPU core variants and board configurations are identified by the source device name; each dataset has at most one selected observation per catalog chip. Do not combine different Blender versions or ZLUDA and native HIP/CUDA. Public grouped CPU-name observations are not verified CPU-only results. Gaming FPS is separate from Blender samples/min; different test benches must not share a dataset. Strict benchmark records remain empty. See DATA-SOURCES.md.
+
+## Refresh provenance (v0.2.5)
+
+SourceAccess distinguishes indexed queries from individual benchmark submissions. SourceSnapshotDate remains null where unknown. A single submission has sampleCount=1 and its own dataset; its score is not interpreted as a representative average or compared to other test runs. Version-unfiltered provider medians remain external links only. The default chart points to the reviewed 5.3.0 reference dataset; shared explicit dataset IDs remain stable.

@@ -8,6 +8,9 @@ try{
 await page.goto('http://127.0.0.1:8080/',{waitUntil:'domcontentloaded'});
 await page.locator('#chart .chip-tile').first().waitFor();
 assert.ok(await page.locator('#chart .chip-tile').count()>0);
+assert.equal(await page.locator('#metric').inputValue(),'reference:dataset:blender-5.3-gpu');
+assert.equal(await page.locator('#chart .score-point').count(),17);
+await page.locator('#metric').selectOption({index:0});
 assert.equal(await page.locator('#chart .atlas-row').count(),2);
 assert.equal(await page.locator('#chart .score-point').count(),10);
 assert.ok(await page.locator('#chart .chip-tile.unmeasured').count()>0);

@@ -56,7 +56,8 @@
     "year": 2023,
     "source": "https://ark.intel.com/",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "14th"
   },
   {
     "id": "intel-285k",
@@ -67,7 +68,8 @@
     "year": 2024,
     "source": "https://ark.intel.com/",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "Series 2"
   },
   {
     "id": "amd-7950x",
@@ -78,7 +80,8 @@
     "year": 2022,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "7000 series"
   },
   {
     "id": "amd-9950x",
@@ -89,7 +92,8 @@
     "year": 2024,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "9000 series"
   },
   {
     "id": "nvidia-4090",
@@ -472,7 +476,8 @@
     "year": 2019,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "3000 series"
   },
   {
     "id": "amd-5950x",
@@ -483,7 +488,8 @@
     "year": 2020,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "5000 series"
   },
   {
     "id": "amd-5800x3d",
@@ -494,7 +500,8 @@
     "year": 2022,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "5000 series"
   },
   {
     "id": "amd-7800x3d",
@@ -505,7 +512,8 @@
     "year": 2023,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "7000 series"
   },
   {
     "id": "amd-7900x",
@@ -516,7 +524,8 @@
     "year": 2022,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "7000 series"
   },
   {
     "id": "amd-9700x",
@@ -527,7 +536,8 @@
     "year": 2024,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "9000 series"
   },
   {
     "id": "amd-9800x3d",
@@ -538,7 +548,8 @@
     "year": 2024,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "9000 series"
   },
   {
     "id": "amd-9950x3d",
@@ -549,7 +560,8 @@
     "year": 2025,
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
-    "segment": "Desktop"
+    "segment": "Desktop",
+    "generation": "9000 series"
   },
   {
     "id": "amd-tr-3990x",
@@ -1094,5 +1106,290 @@
     "source": "https://www.amd.com/en/products/specifications/processors.html",
     "verification": "seed-review-required",
     "segment": "SoC (configuration varies)"
+  },
+  {
+    "id": "apple-m5-pro",
+    "name": "Apple M5 Pro",
+    "vendor": "Apple",
+    "family": "M-series",
+    "category": "SoC",
+    "year": 2026,
+    "generation": "M5",
+    "segment": "Laptop",
+    "source": "https://www.apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max-to-supercharge-the-most-demanding-pro-workflows/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max-to-supercharge-the-most-demanding-pro-workflows/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 18
+    },
+    "yearBasis": "announcement year"
+  },
+  {
+    "id": "apple-m5-max",
+    "name": "Apple M5 Max",
+    "vendor": "Apple",
+    "family": "M-series",
+    "category": "SoC",
+    "year": 2026,
+    "generation": "M5",
+    "segment": "Laptop / desktop",
+    "source": "https://www.apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max-to-supercharge-the-most-demanding-pro-workflows/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max-to-supercharge-the-most-demanding-pro-workflows/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 18
+    },
+    "yearBasis": "announcement year"
+  },
+  {
+    "id": "apple-m5-ultra",
+    "name": "Apple M5 Ultra",
+    "vendor": "Apple",
+    "family": "M-series",
+    "category": "SoC",
+    "year": 2026,
+    "generation": "M5",
+    "segment": "Desktop",
+    "source": "https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "maxCpuCores": 36,
+      "maxGpuCores": 80,
+      "maxUnifiedMemoryGB": 512,
+      "maxMemoryBandwidthGBs": 1200
+    },
+    "yearBasis": "announcement year"
+  },
+  {
+    "id": "apple-m6",
+    "name": "Apple M6",
+    "vendor": "Apple",
+    "family": "M-series",
+    "category": "SoC",
+    "year": 2026,
+    "generation": "M6",
+    "segment": "Desktop / configuration varies",
+    "source": "https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 12,
+      "gpuCores": 12,
+      "maxUnifiedMemoryGB": 32,
+      "maxMemoryBandwidthGBs": 170
+    },
+    "yearBasis": "announcement configuration; other variants may exist"
+  },
+  {
+    "id": "amd-9950x3d2",
+    "name": "Ryzen 9 9950X3D2 Dual Edition",
+    "vendor": "AMD",
+    "family": "Ryzen",
+    "category": "CPU",
+    "year": 2026,
+    "generation": "9000 series",
+    "segment": "Desktop",
+    "source": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x3d2-dual-edition.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x3d2-dual-edition.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 16,
+      "threads": 32,
+      "defaultTdpW": 200,
+      "boostClockGHz": 5.6,
+      "cacheL3MB": 192
+    },
+    "releaseDate": "2026-04-22"
+  },
+  {
+    "id": "amd-9850x3d",
+    "name": "Ryzen 7 9850X3D",
+    "vendor": "AMD",
+    "family": "Ryzen",
+    "category": "CPU",
+    "year": 2026,
+    "generation": "9000 series",
+    "segment": "Desktop",
+    "source": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9850x3d.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9850x3d.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 8,
+      "threads": 16,
+      "defaultTdpW": 120,
+      "boostClockGHz": 5.6,
+      "cacheL3MB": 96
+    },
+    "releaseDate": "2026-01-29"
+  },
+  {
+    "id": "intel-270k-plus",
+    "name": "Core Ultra 7 270K Plus",
+    "vendor": "Intel",
+    "family": "Core Ultra",
+    "category": "CPU",
+    "year": 2026,
+    "generation": "Series 2",
+    "segment": "Desktop",
+    "source": "https://www.intel.com/content/www/us/en/support/articles/000099656/processors.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.intel.com/content/www/us/en/support/articles/000099656/processors.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 24,
+      "threads": 24,
+      "boostClockGHz": 5.5
+    },
+    "releaseDate": "2026-03-26"
+  },
+  {
+    "id": "intel-250k-plus",
+    "name": "Core Ultra 5 250K Plus",
+    "vendor": "Intel",
+    "family": "Core Ultra",
+    "category": "CPU",
+    "year": 2026,
+    "generation": "Series 2",
+    "segment": "Desktop",
+    "source": "https://www.intel.com/content/www/us/en/support/articles/000099656/processors.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.intel.com/content/www/us/en/support/articles/000099656/processors.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 18,
+      "threads": 18,
+      "boostClockGHz": 5.3
+    },
+    "releaseDate": "2026-03-26"
+  },
+  {
+    "id": "intel-260k",
+    "name": "Core Ultra 7 260K",
+    "vendor": "Intel",
+    "family": "Core Ultra",
+    "category": "CPU",
+    "year": 2026,
+    "generation": "Series 2",
+    "segment": "Desktop",
+    "source": "https://www.intel.com/content/www/us/en/ark/products/series/241071/intel-core-ultra-processors-series-2.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.intel.com/content/www/us/en/ark/products/series/241071/intel-core-ultra-processors-series-2.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 20,
+      "boostClockGHz": 5.4
+    },
+    "yearBasis": "Intel ARK Q3 2026"
+  },
+  {
+    "id": "qualcomm-x2e-96-100",
+    "name": "Snapdragon X2 Elite Extreme X2E-96-100",
+    "vendor": "Qualcomm",
+    "family": "Snapdragon X",
+    "category": "SoC",
+    "year": 2025,
+    "generation": "X2",
+    "segment": "Laptop",
+    "source": "https://www.qualcomm.com/laptops/products",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.qualcomm.com/laptops/products",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 18,
+      "maxBoostClockGHz": 5,
+      "maxMemoryBandwidthGBs": 228
+    },
+    "yearBasis": "family announcement in 2025; initial devices expected H1 2026; per-SKU availability not verified",
+    "announcementSource": "https://www.qualcomm.com/news/releases/2025/09/new-snapdragon-x2-elite-extreme-and-snapdragon-x2-elite-are-the-"
+  },
+  {
+    "id": "qualcomm-x2e-94-100",
+    "name": "Snapdragon X2 Elite Extreme X2E-94-100",
+    "vendor": "Qualcomm",
+    "family": "Snapdragon X",
+    "category": "SoC",
+    "year": 2025,
+    "generation": "X2",
+    "segment": "Laptop",
+    "source": "https://www.qualcomm.com/laptops/products",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.qualcomm.com/laptops/products",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 18,
+      "maxBoostClockGHz": 4.7,
+      "maxMemoryBandwidthGBs": 228
+    },
+    "yearBasis": "family announcement in 2025; initial devices expected H1 2026; per-SKU availability not verified",
+    "announcementSource": "https://www.qualcomm.com/news/releases/2025/09/new-snapdragon-x2-elite-extreme-and-snapdragon-x2-elite-are-the-"
+  },
+  {
+    "id": "qualcomm-x2e-90-100",
+    "name": "Snapdragon X2 Elite X2E-90-100",
+    "vendor": "Qualcomm",
+    "family": "Snapdragon X",
+    "category": "SoC",
+    "year": 2025,
+    "generation": "X2",
+    "segment": "Laptop",
+    "source": "https://www.qualcomm.com/laptops/products",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.qualcomm.com/laptops/products",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 18,
+      "maxBoostClockGHz": 5,
+      "maxMemoryBandwidthGBs": 152
+    },
+    "yearBasis": "family announcement in 2025; initial devices expected H1 2026; per-SKU availability not verified",
+    "announcementSource": "https://www.qualcomm.com/news/releases/2025/09/new-snapdragon-x2-elite-extreme-and-snapdragon-x2-elite-are-the-"
+  },
+  {
+    "id": "qualcomm-x2e-88-100",
+    "name": "Snapdragon X2 Elite X2E-88-100",
+    "vendor": "Qualcomm",
+    "family": "Snapdragon X",
+    "category": "SoC",
+    "year": 2025,
+    "generation": "X2",
+    "segment": "Laptop",
+    "source": "https://www.qualcomm.com/laptops/products",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.qualcomm.com/laptops/products",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 18,
+      "maxBoostClockGHz": 4.7,
+      "maxMemoryBandwidthGBs": 152
+    },
+    "yearBasis": "family announcement in 2025; initial devices expected H1 2026; per-SKU availability not verified",
+    "announcementSource": "https://www.qualcomm.com/news/releases/2025/09/new-snapdragon-x2-elite-extreme-and-snapdragon-x2-elite-are-the-"
+  },
+  {
+    "id": "nvidia-rtxpro6000-blackwell-ws",
+    "name": "RTX PRO 6000 Blackwell Workstation Edition",
+    "vendor": "NVIDIA",
+    "family": "RTX PRO",
+    "category": "GPU",
+    "year": 2025,
+    "generation": "Blackwell",
+    "segment": "Workstation",
+    "source": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "vramGB": 96,
+      "memoryBandwidthGBs": 1792,
+      "maxPowerW": 600
+    },
+    "yearBasis": "Blackwell workstation edition 2025 product generation"
   }
 ]

@@ -45,7 +45,7 @@ export function niceAxis(scores){
 export function readChartState(search,chips,datasets){
   const q=new URLSearchParams(search);
   const vendor=q.get('vendor')||'',family=q.get('family')||'',category=q.get('category')||'';
-  return {vendor:chips.some(c=>c.vendor===vendor)?vendor:'',family:chips.some(c=>c.family===family&&(!vendor||c.vendor===vendor))?family:'',category:chips.some(c=>c.category===category)?category:'',query:(q.get('q')||'').slice(0,100),mode:q.get('view')==='catalog'?'catalog':'benchmark',dataset:datasets.find(d=>d.id===q.get('dataset'))?.id||datasets[0]?.id||''};
+  return {vendor:chips.some(c=>c.vendor===vendor)?vendor:'',family:chips.some(c=>c.family===family&&(!vendor||c.vendor===vendor))?family:'',category:chips.some(c=>c.category===category)?category:'',query:(q.get('q')||'').slice(0,100),mode:q.get('view')==='catalog'?'catalog':'benchmark',dataset:datasets.find(d=>d.id===q.get('dataset'))?.id||datasets.find(d=>d.id==='reference:dataset:blender-5.3-gpu')?.id||datasets[0]?.id||''};
 }
 export function chartURL(href,state,ids){
   const url=new URL(shareURL(href,ids));

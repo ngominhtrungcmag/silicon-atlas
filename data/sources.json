@@ -2,27 +2,47 @@
   {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/download/",
-    "status": "Active: selected public version-filtered provider observations. Raw snapshot CC0; full archive not imported.",
+    "status": "Active: indexed public version-filtered observations, including 5.3.0 (stable released 2026-11-10). Full raw archive not imported.",
     "scope": "CPU/GPU rendering",
     "licenseUrl": "https://opendata.blender.org/download/",
     "queryUrl": "https://opendata.blender.org/benchmarks/query/?blender_version=4.3.0&group_by=device_name",
     "links": [
       {
-        "label": "Browse benchmarks",
-        "url": "https://opendata.blender.org/benchmarks/query/"
+        "label": "Blender 5.3.0 query",
+        "url": "https://opendata.blender.org/benchmarks/query/blender_version=5.3.0&group_by=device_name"
+      },
+      {
+        "label": "Blender 5.2.0 query",
+        "url": "https://opendata.blender.org/benchmarks/query/blender_version=5.2.0&group_by=device_name"
+      },
+      {
+        "label": "Native AMD HIP (all versions; external reference only)",
+        "url": "https://opendata.blender.org/benchmarks/query/compute_type=HIP&group_by=device_name"
+      },
+      {
+        "label": "Apple Metal (all versions; external reference only)",
+        "url": "https://opendata.blender.org/benchmarks/query/compute_type=METAL&device_name=Apple&group_by=device_name&operating_system=macOS"
       },
       {
         "label": "CC0 archive",
         "url": "https://opendata.blender.org/download/"
+      },
+      {
+        "label": "Current Blender releases",
+        "url": "https://www.blender.org/releases/"
       }
     ]
   },
   {
     "name": "MLCommons",
     "url": "https://mlcommons.org/benchmarks/",
-    "status": "Candidate — dataset-specific license review",
+    "status": "Current public results reviewed: Endpoints v1.0 (2026-12-02), Training v6.1 (2026-11-16). System-level results; no scores imported pending rights and schema review.",
     "scope": "AI training and inference",
     "links": [
+      {
+        "label": "Latest results (official)",
+        "url": "https://results.mlcommons.org/"
+      },
       {
         "label": "Inference datacenter",
         "url": "https://mlcommons.org/benchmarks/inference-datacenter/"
@@ -42,7 +62,7 @@
   {
     "name": "Geekbench Browser",
     "url": "https://browser.geekbench.com/",
-    "status": "Official API documented; account API key and redistribution permission required. External charts linked; no Geekbench scores republished.",
+    "status": "Geekbench 7 charts reviewed on 2026-12-08. Public external links only; API key and publication rights not yet available.",
     "scope": "CPU and compute",
     "apiUrl": "https://www.geekbench.com/api/api.html",
     "licenseUrl": "https://www.primatelabs.com/legal/terms-of-use.html",

@@ -14,3 +14,7 @@
 - llama.cpp: reproducible self-run benchmark candidate, not yet imported.
 
 Never infer scores from marketing claims, convert between benchmark versions, treat mixed-configuration summaries as strict cohorts, or auto-publish raw provider data. Sample counts are provider counts, not proof of statistical representativeness. Data source decisions are recorded in data/sources.json and the website methodology.
+
+## 2026-12-08 refresh (v0.2.5)
+
+Stable Blender 5.3.0 was released November 10, 2026: https://www.blender.org/releases/5-3/. The latest stable 5.3.0 grouped query adds M5 Ultra (80 GPU cores), M5 Max (40 GPU cores) and RTX PRO 6000 Blackwell workstation edition. Additional exact-version queries: 5.2.0 grouped device-name, 5.1.1 Metal and 5.1.1 GPU-filtered. The indexed sources report a crawl in the preceding week; no raw archive or live snapshot date was verified. Three individual CPU submissions are published in separate single-run reference datasets, not representative CPU averages. Unfiltered HIP and Metal charts are linked externally, not imported as version-specific datasets. MLCommons official current results (https://results.mlcommons.org/) list Endpoints 1.0 on December 2 and Training 6.1 on November 16; no system-level scores imported. Geekbench 7 public charts were reviewed but not republished. See vendor source links in chips.json for the catalog additions. Qualcomm X2 family announcement year is not a verified per-SKU retail availability date.

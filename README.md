@@ -21,11 +21,11 @@ npm start
 
 Open http://localhost:8080. For GitHub Pages choose Settings → Pages → Deploy from a branch → main / (root). Deployment is not enabled by this commit.
 
-## Current scope (v0.2.4)
+## Current scope (v0.2.5)
 
 - Chart-first, generation matrix with original square chip tiles at left and aligned color-coded benchmark dots/range at right, vendor tabs, family/category/search filters, zero-based score axis, catalog mode, dynamic observations, full data table, comparison of up to four chips, CSV export and automatic/light/dark themes. Chart and comparison links retain filters and selections. No benchmark is invented for missing hardware.
-- 92 provisional catalog entries across Apple, Intel, AMD, NVIDIA and Qualcomm. Six entries have selected specification fields reviewed against vendor documentation; other metadata needs review.
-- Shareable comparison URLs, chronological performance bars, and 51 public reference observations across Blender and Open GPU Benchmarks, grouped by dataset, version and configuration. Mixed/unknown test conditions are not admitted to the strict benchmark dataset. No synthetic scores in production data. See [import instructions](collectors/blender/README.md).
+- 106 catalog entries (mixed provisional and vendor-reviewed metadata) across Apple, Intel, AMD, NVIDIA and Qualcomm. Selected specification fields have vendor documentation; other metadata still needs review.
+- Shareable comparison URLs, chronological performance bars, and 95 public reference observations across Blender and Open GPU Benchmarks, grouped by dataset, version and configuration. Mixed/unknown test conditions are not admitted to the strict benchmark dataset. No synthetic scores in production data. See [import instructions](collectors/blender/README.md).
 - [Sources](data/sources.json), [methodology](docs/METHODOLOGY.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [credits](CREDITS.md).
 
 ## Licensing
@@ -41,3 +41,7 @@ See [UI design notes](docs/UI-DESIGN.md) for the chart layout, independent desig
 ## Benchmark providers
 
 See [data source review](docs/DATA-SOURCES.md). Geekbench's official API has a private-staging CLI, pending account credentials and permission to redistribute; no Geekbench scores are published. Open GPU Benchmarks is a limited pilot, not a substitute for established CPU benchmarks.
+
+## December 2026 data refresh
+
+The default chart is Blender 5.3.0, the newest stable release identified on 2026-12-08. 95 public reference observations across 16 datasets cover 44 catalog chip IDs. Indexed provider pages were reviewed on 2026-12-08 (not a live raw snapshot). New Apple, AMD, Intel, Qualcomm and NVIDIA catalog records have vendor links. Source observation date, benchmark version and limitations are retained. Geekbench and MLCommons remain external links pending redistribution approval.
