@@ -54,3 +54,30 @@ export function chartURL(href,state,ids){
   }
   return url.toString();
 }
+
+/** Visual tiers are labels, not a claim of equivalent performance across brands. */
+export function displayTier(chip){
+  if(chip.vendor==='Apple'&&chip.family==='M-series')return chip.name.match(/\b(Pro|Max|Ultra)$/)?.[1]||'Base';
+  if(chip.vendor==='NVIDIA'&&chip.family==='GeForce'){
+    const match=chip.name.match(/RTX \d{2}(60|70|80|90)\b/);
+    return match?match[1]+' class':'Other';
+  }
+  return 'Other';
+}
+export function chartGroups(chips,measuredIds=null){
+  const tierOrder=['Base','Pro','Max','Ultra','60 class','70 class','80 class','90 class','Other'];
+  return generationGroups(chips)
+    .filter(g=>measuredIds===null||g.chips.some(c=>measuredIds.has(c.id)))
+    .map(g=>({...g,chips:[...g.chips].sort((a,b)=>tierOrder.indexOf(displayTier(a))-tierOrder.indexOf(displayTier(b))||a.name.localeCompare(b.name,undefined,{numeric:true}))}))
+    .sort((a,b)=>a.vendor.localeCompare(b.vendor)||a.family.localeCompare(b.family)||b.year-a.year||b.label.localeCompare(a.label,undefined,{numeric:true}));
+}
+/** Keep x coordinates exact. Overlapping dots are separated vertically, not shifted horizontally. */
+export function pointLanes(points,max,gap=.045){
+  if(!points.length)return {points:[],laneCount:0};
+  const last=[],result=[];
+  for(const p of [...points].sort((a,b)=>a.score-b.score||a.chip.id.localeCompare(b.chip.id))){
+    const x=p.score/max;let lane=last.findIndex(v=>x-v>=gap);
+    if(lane===-1)lane=last.length;last[lane]=x;result.push({...p,lane});
+  }
+  return {points:result,laneCount:last.length};
+}

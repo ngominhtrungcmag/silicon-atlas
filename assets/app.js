@@ -1,4 +1,4 @@
-import {csv,parseSelection,visibleChips,generationGroups,niceAxis,chartDatasets,readChartState,chartURL} from './model.js';
+import {csv,parseSelection,visibleChips,generationGroups,niceAxis,chartDatasets,readChartState,chartURL,displayTier,chartGroups,pointLanes} from './model.js';
 const $=id=>document.getElementById(id);
 const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=String(value);if(cls)node.className=cls;return node;};
 const link=(url,label)=>{const node=el('a',label);if(typeof url==='string'&&/^https:\/\//.test(url))node.href=url;return node;};
@@ -37,32 +37,90 @@ try{
   $('share').onclick=share;$('chart-share').onclick=share;$('clear').onclick=()=>{selected.clear();sync();render();};
   $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([csv(filtered())],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='silicon-atlas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   for(const s of sources){const card=el('article',undefined,'source-card');card.append(link(s.url,s.name),el('p',s.scope),el('p',s.status,'small'));$('source-list').append(card);}
-  function tile(chip,record,max){const b=color(el('button',undefined,'chip-tile'),chip.vendor);b.type='button';b.dataset.chip=chip.id;b.setAttribute('aria-pressed',String(selected.has(chip.id)));b.disabled=selected.size>=4&&!selected.has(chip.id);const name=chip.name.replace(/^Apple /,'').replace(/^GeForce /,'').replace(/^Radeon /,'');b.append(el('span',name,'chip-label'));if(record){const value=el('span',fmt(record.score),'chip-value');value.append(el('small',' · n='+record.sampleCount));b.append(value);b.style.setProperty('--position',(100*record.score/max)+'%');b.title=chip.name+' · '+fmt(record.score)+' '+record.unit+' · '+record.sampleCount+' submissions';}else b.append(el('span',chip.category+' · '+chip.year,'chip-value'));b.setAttribute('aria-label','Compare '+chip.name+(record?', score '+fmt(record.score):''));b.onclick=()=>toggle(chip.id);return b;}
+  const tierColors={Base:'#2784cc',Pro:'#ed7040',Max:'#1ca67d',Ultra:'#d79813','60 class':'#308bc6','70 class':'#e67635','80 class':'#1ca67d','90 class':'#bc8b13',Core:'#2784cc',Ryzen:'#d65d48',Other:'#7e8999'};
+  const tierMode=list=>{const families=new Set(list.map(c=>c.vendor+' / '+c.family));return families.size===1&&list.length>0&&(list[0].vendor==='Apple'||(list[0].vendor==='NVIDIA'&&list[0].family==='GeForce'));};
+  const pointColor=(chip,byTier)=>byTier?(tierColors[displayTier(chip)]||tierColors.Other):'var(--'+(colors[chip.vendor]||'other')+')';
+  function tile(chip,record,byTier){
+    const b=el('button',undefined,'chip-tile');b.type='button';b.dataset.chip=chip.id;
+    b.style.setProperty('--chip-color',pointColor(chip,byTier));
+    b.setAttribute('aria-pressed',String(selected.has(chip.id)));b.disabled=selected.size>=4&&!selected.has(chip.id);
+    const apple=chip.vendor==='Apple'&&chip.family==='M-series',geforce=chip.vendor==='NVIDIA'&&chip.family==='GeForce';
+    const parts=apple?chip.name.replace(/^Apple /,'').split(' '):geforce?chip.name.replace(/^GeForce RTX /,'').split(' '):[chip.name.replace(/^Core /,'').replace(/^Ryzen /,'').replace(/^Radeon /,''),''];
+    b.append(el('span',undefined,'tile-dot'),el('span',parts[0],'tile-name'),el('span',parts.slice(1).join(' ')|| (apple?'BASE':geforce?'RTX':chip.vendor),'tile-sub'));
+    if(state.mode==='benchmark'&&!record)b.classList.add('unmeasured');
+    b.title=chip.name+(record?' · '+fmt(record.score)+' '+record.unit+' · n='+record.sampleCount:' · no score in selected dataset');
+    b.setAttribute('aria-label','Compare '+chip.name+(record?', score '+fmt(record.score):', no score'));
+    b.onclick=()=>toggle(chip.id);return b;
+  }
+  function plotPoint(chip,record,max,lane,byTier){
+    const b=el('button',undefined,'score-point');b.type='button';b.dataset.point=chip.id;
+    b.style.setProperty('--point-color',pointColor(chip,byTier));b.style.left=(100*record.score/max)+'%';b.style.top=(lane*26+22)+'px';
+    b.title=chip.name+' — '+fmt(record.score)+' '+record.unit+' · n='+record.sampleCount;
+    b.setAttribute('aria-label','Compare '+b.title);b.setAttribute('aria-pressed',String(selected.has(chip.id)));b.disabled=selected.size>=4&&!selected.has(chip.id);
+    const tip=el('span',b.title,'point-tip');b.append(tip);b.onclick=()=>toggle(chip.id);return b;
+  }
   function groupLabel(group){const d=el('div',undefined,'group-label');d.append(el('strong',group.label),el('small',group.vendor+' · '+group.family));return d;}
   function empty(message,description){const d=el('div',undefined,'empty-state');d.append(el('strong',message),el('p',description));return d;}
   function summary(items){$('stats').replaceChildren();for(const [label,value,note] of items){const d=el('div');d.append(el('span',label,'summary-label'),el('strong',value,'summary-value'),el('span',note,'summary-note'));$('stats').append(d);}}
   function renderChart(list,obs){
     const d=active(),shown=list.filter(c=>obs.has(c.id)),isCatalog=state.mode==='catalog';
-    $('chart').classList.toggle('has-axis',!isCatalog&&shown.length>0);$('chart').replaceChildren();
+    // Keep complete generation blocks for measured rows, while excluding unrelated unmeasured generations.
+    const groups=chartGroups(list,isCatalog?null:new Set(shown.map(c=>c.id)));
+    const groupedChips=groups.flatMap(g=>g.chips);
+    const byTier=tierMode(groupedChips);
+    const axis=niceAxis(shown.map(c=>obs.get(c.id).score));
+    const chart=$('chart');chart.classList.toggle('has-axis',!isCatalog&&shown.length>0);chart.replaceChildren();
     $('metric-field').hidden=isCatalog;
-    $('chart-kicker').textContent=isCatalog?'HARDWARE CATALOG':'PERFORMANCE BY GENERATION';
+    $('chart-kicker').textContent=isCatalog?'CHIP GENERATIONS':'BENCHMARK RESULTS';
     $('chart-heading').textContent=isCatalog?'Silicon generation map':d?.label||'No benchmark dataset';
-    $('chart-description').textContent=isCatalog?'Browse chip generations without treating catalog metadata as measured performance.':d?d.rows[0].workload+' · '+d.unit+' · '+(d.higherIsBetter?'Higher is better':'Lower is better'):'Choose Catalog to explore hardware while measured datasets are pending.';
-    $('chart-notice').textContent=isCatalog?'Catalog records are provisional; tile order represents generations, not performance.':d?.reference?'Reference only — public provider medians with mixed or unknown OS/backend/configuration. Not a controlled ranking.':d?'Strict dataset — only the selected test cohort.':'No strict measured dataset is currently available.';
+    $('chart-description').textContent=isCatalog?'Generations and product variants. No performance values are implied.':d?d.rows[0].workload+' · '+d.unit+' · '+(d.higherIsBetter?'Higher is better':'Lower is better'):'Choose Catalog while measured datasets are pending.';
+    $('chart-notice').textContent=isCatalog?'Catalog records are provisional.':d?.reference?'Public reference medians · mixed or unknown system conditions · not a controlled ranking.':d?'Strict dataset — selected test cohort only.':'No strict measured dataset is currently available.';
     if(isCatalog){
       summary([['Catalog entries',fmt(list.length),'Current filters'],['Families',fmt(new Set(list.map(c=>c.family)).size),'Distinct product lines'],['Release years',list.length?Math.min(...list.map(c=>c.year))+'–'+Math.max(...list.map(c=>c.year)):'—','Provisional catalog']]);
-      for(const g of generationGroups(list)){const row=el('div',undefined,'catalog-row'),tiles=el('div',undefined,'catalog-tiles');for(const c of g.chips)tiles.append(tile(c));row.append(groupLabel(g),tiles);$('chart').append(row);}
-      if(!list.length)$('chart').append(empty('No catalog entries','Change the manufacturer, family or search filter.'));
+      if(!list.length)chart.append(empty('No catalog entries','Change the manufacturer, family or search filter.'));
     }else{
       const sorted=shown.map(c=>({chip:c,record:obs.get(c.id)})).sort((a,b)=>d?.higherIsBetter?b.record.score-a.record.score:a.record.score-b.record.score);
       const best=sorted[0];summary([['Best displayed score',best?fmt(best.record.score):'—',best?.chip.name||'No matching result'],['Coverage',shown.length+' / '+list.length,'Matching chips with scores'],['Submissions',shown.length?fmt(shown.reduce((n,c)=>n+(obs.get(c.id).sampleCount||0),0)):'—','Sum of reported sample counts']]);
-      if(!shown.length){const e=empty('No benchmark scores for this selection','Switch to Catalog to see these chips, or choose a different dataset. Missing scores are never estimated.');const b=el('button','View catalog');b.onclick=()=>{state.mode='catalog';sync();render();};e.append(b);$('chart').append(e);}
-      else{
-        const axis=niceAxis(shown.map(c=>obs.get(c.id).score));const row=el('div',undefined,'axis-row'),ticks=el('div',undefined,'chart-axis');row.append(el('span',d.unit),ticks);for(const v of axis.ticks){const t=el('span',fmt(v),'axis-tick');t.style.left=(100*v/axis.max)+'%';ticks.append(t);}$('chart').append(row);
-        for(const g of generationGroups(shown)){const group=el('div',undefined,'plot-row'),plot=el('div',undefined,'group-plot'),grid=el('div',undefined,'gridlines');grid.setAttribute('aria-hidden','true');for(const v of axis.ticks){const l=el('div',undefined,'gridline');l.style.left=(100*v/axis.max)+'%';grid.append(l);}plot.append(grid);for(const c of [...g.chips].sort((a,b)=>obs.get(a.id).score-obs.get(b.id).score)){const lane=el('div',undefined,'lane');lane.append(tile(c,obs.get(c.id),axis.max));plot.append(lane);}group.append(groupLabel(g),plot);$('chart').append(group);}
+      if(!shown.length){const e=empty('No benchmark scores for this selection','Switch to Catalog to see these chips. No scores are estimated.');const b=el('button','View catalog');b.onclick=()=>{state.mode='catalog';sync();render();};e.append(b);chart.append(e);}
+    }
+    if(groups.length){
+      const axisRow=el('div',undefined,'atlas-axis-row');axisRow.append(el('span','CHIP GENERATION / VARIANTS','axis-caption'));
+      if(!isCatalog)axisRow.append(el('span',d.unit+' · '+(d.higherIsBetter?'higher':'lower')+' is better','axis-caption'));chart.append(axisRow);
+      for(const g of groups){
+        const row=el('div',undefined,isCatalog?'atlas-row catalog-only':'atlas-row');
+        const group=el('div',undefined,'atlas-group'),label=el('div',undefined,'atlas-group-label');
+        label.append(el('strong',g.label),el('small',g.vendor+' · '+g.family));
+        const tiles=el('div',undefined,'atlas-tiles');
+        for(const c of g.chips)tiles.append(tile(c,isCatalog?undefined:obs.get(c.id),byTier));
+        group.append(label,tiles);row.append(group);
+        if(!isCatalog){
+          const points=g.chips.filter(c=>obs.has(c.id)).map(c=>({chip:c,score:obs.get(c.id).score,record:obs.get(c.id)}));
+          const placed=pointLanes(points,axis.max,0.045);
+          const panel=el('div',undefined,'atlas-track'),grid=el('div',undefined,'atlas-grid');
+          grid.setAttribute('aria-hidden','true');
+          for(const tick of axis.ticks){const line=el('span',undefined,'atlas-gridline');line.style.left=(100*tick/axis.max)+'%';grid.append(line);}
+          panel.append(grid);const track=el('div',undefined,'atlas-track-inner');
+          track.style.height=Math.max(48,placed.laneCount*26+18)+'px';
+          if(points.length){
+            const min=Math.min(...points.map(p=>p.score)),max=Math.max(...points.map(p=>p.score));
+            const band=el('div',undefined,'atlas-range');band.style.left=(100*min/axis.max)+'%';band.style.width=(100*(max-min)/axis.max)+'%';band.style.height=Math.max(30,placed.laneCount*26+4)+'px';track.append(band);
+            for(const p of placed.points)track.append(plotPoint(p.chip,p.record,axis.max,p.lane,byTier));
+            const end=el('span',fmt(max),'atlas-range-end');end.style.left=(100*max/axis.max)+'%';
+            if(max/axis.max>.8)end.classList.add('before');track.append(end);
+          }
+          panel.append(track);row.append(panel);
+        }
+        chart.append(row);
+      }
+      if(!isCatalog){
+        const bottom=el('div',undefined,'atlas-axis-row bottom-axis');bottom.append(el('span','', 'axis-caption'));
+        const ticks=el('div',undefined,'atlas-ticks');for(const val of axis.ticks){const t=el('span',fmt(val));t.style.left=(100*val/axis.max)+'%';ticks.append(t);}bottom.append(ticks);chart.append(bottom);
       }
     }
-    $('legend').replaceChildren();for(const v of [...new Set((isCatalog?list:shown).map(c=>c.vendor))]){const s=el('span');s.append(dot(v),document.createTextNode(v));$('legend').append(s);}
+    $('legend').replaceChildren();
+    if(byTier){const seen=new Set(groupedChips.map(displayTier));for(const tier of seen){const s=el('span'),circle=el('span',undefined,'vendor-dot');circle.style.setProperty('--vendor-color',tierColors[tier]||tierColors.Other);s.append(circle,document.createTextNode(tier));$('legend').append(s);}}
+    else for(const v of [...new Set(groupedChips.map(c=>c.vendor))]){const s=el('span');s.append(dot(v),document.createTextNode(v));$('legend').append(s);}
+    if(!isCatalog&&groupedChips.some(c=>!obs.has(c.id)))$('legend').append(el('span','Outlined tile = no score'));
     $('chart-source').replaceChildren();if(isCatalog)$('chart-source').textContent='Source: vendor catalog references';else if(d){$('chart-source').append(link(d.rows[0].sourceUrl,d.reference?'Source: public provider query':'Source: published cohort'));if(d.reference&&d.rows[0].observedAt)$('chart-source').append(document.createTextNode(' · Observed '+d.rows[0].observedAt));}
     renderInsights(list,obs,d);
   }

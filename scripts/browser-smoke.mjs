@@ -8,6 +8,10 @@ try{
 await page.goto('http://127.0.0.1:8080/',{waitUntil:'networkidle'});
 await page.locator('#chart .chip-tile').first().waitFor();
 assert.ok(await page.locator('#chart .chip-tile').count()>0);
+assert.equal(await page.locator('#chart .atlas-row').count(),2);
+assert.equal(await page.locator('#chart .score-point').count(),10);
+assert.ok(await page.locator('#chart .chip-tile.unmeasured').count()>0);
+assert.equal(await page.locator('#chart .atlas-range').count(),2);
 assert.match(await page.locator('#chart-notice').innerText(),/Reference only/);
 await mkdir('artifacts',{recursive:true});
 await page.screenshot({path:'artifacts/desktop-light.png',fullPage:true});
