@@ -81,3 +81,21 @@ export function pointLanes(points,max,gap=.045){
   }
   return {points:result,laneCount:last.length};
 }
+
+export function tileLabels(chip){
+  const name=chip.name.trim();
+  let match;
+  if((match=name.match(/^Apple\s+(M\d+)(?:\s+(Pro|Max|Ultra))?/i)))return {primary:match[1],secondary:(match[2]||'Base').toUpperCase()};
+  if((match=name.match(/^GeForce\s+RTX\s+(\d+)(.*)$/i)))return {primary:match[1],secondary:(match[2].trim()||'RTX').toUpperCase()};
+  if((match=name.match(/^RTX\s+PRO\s+(\d+)/i)))return {primary:'PRO '+match[1],secondary:'RTX'};
+  if((match=name.match(/^Radeon\s+RX\s+(\d+)(.*)$/i)))return {primary:match[1],secondary:('RX'+match[2]).trim().toUpperCase()};
+  if((match=name.match(/^Core\s+Ultra\s+(\d+)\s+(\S+)/i)))return {primary:match[2],secondary:'ULTRA '+match[1]};
+  if((match=name.match(/^Core\s+i(\d+)[\s-]+(\S+)/i)))return {primary:match[2],secondary:'CORE I'+match[1]};
+  if((match=name.match(/^(?:Ryzen\s+)?Threadripper(?:\s+(PRO))?\s+(\S+)/i)))return {primary:match[2],secondary:match[1]?'TR PRO':'TR'};
+  if((match=name.match(/^Ryzen\s+(\d+)\s+(\S+)/i)))return {primary:match[2],secondary:'RYZEN '+match[1]};
+  if((match=name.match(/^EPYC\s+(\S+)/i)))return {primary:match[1],secondary:'EPYC'};
+  if((match=name.match(/^Snapdragon\s+(.+)$/i)))return {primary:(match[1].match(/\b[A-Z0-9]+-[A-Z0-9-]+$/i)?.[0]||match[1]).trim(),secondary:'SNAPDRAGON'};
+  if((match=name.match(/^Arc\s+(\S+)/i)))return {primary:match[1],secondary:'ARC'};
+  const tokens=name.split(/\s+/);
+  return {primary:tokens.find(token=>/\d/.test(token))||tokens[0],secondary:chip.vendor};
+}

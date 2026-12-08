@@ -24,8 +24,8 @@ Open http://localhost:8080. For GitHub Pages choose Settings → Pages → Deplo
 ## Current scope (v0.2.5)
 
 - Chart-first, generation matrix with original square chip tiles at left and aligned color-coded benchmark dots/range at right, vendor tabs, family/category/search filters, zero-based score axis, catalog mode, dynamic observations, full data table, comparison of up to four chips, CSV export and automatic/light/dark themes. Chart and comparison links retain filters and selections. No benchmark is invented for missing hardware.
-- 106 catalog entries (mixed provisional and vendor-reviewed metadata) across Apple, Intel, AMD, NVIDIA and Qualcomm. Selected specification fields have vendor documentation; other metadata still needs review.
-- Shareable comparison URLs, chronological performance bars, and 95 public reference observations across Blender and Open GPU Benchmarks, grouped by dataset, version and configuration. Mixed/unknown test conditions are not admitted to the strict benchmark dataset. No synthetic scores in production data. See [import instructions](collectors/blender/README.md).
+- 113 catalog entries (mixed provisional and vendor-reviewed metadata) across Apple, Intel, AMD, NVIDIA and Qualcomm. Selected specification fields have vendor documentation; other metadata still needs review.
+- Shareable comparison URLs, chronological performance bars, and 239 public reference observations across Blender and Open GPU Benchmarks, grouped by dataset, version and configuration. Mixed/unknown test conditions are not admitted to the strict benchmark dataset. No synthetic scores in production data. See [import instructions](collectors/blender/README.md).
 - [Sources](data/sources.json), [methodology](docs/METHODOLOGY.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [credits](CREDITS.md).
 
 ## Licensing
@@ -44,4 +44,4 @@ See [data source review](docs/DATA-SOURCES.md). Geekbench's official API has a p
 
 ## December 2026 data refresh
 
-The default chart is Blender 5.3.0, the newest stable release identified on 2026-12-08. 95 public reference observations across 16 datasets cover 44 catalog chip IDs. Indexed provider pages were reviewed on 2026-12-08 (not a live raw snapshot). New Apple, AMD, Intel, Qualcomm and NVIDIA catalog records have vendor links. Source observation date, benchmark version and limitations are retained. Geekbench and MLCommons remain external links pending redistribution approval.
+The default chart shows 56 Blender 5.3.0 GPU observations. The live query returned no rows for Blender 5.3.1, published on 2026-12-08, or the 5.4.0 alpha. The catalog has 239 public reference observations across 26 datasets covering 86 chip IDs. These include 229 additional reference observations and the original 10 Blender rows. On 2026-12-08 we checked live Blender queries and Open GPU Benchmarks release 1.20.0.0, which supplied seven official Cyberpunk 2077 observations. New catalog entries are linked to vendor pages. [Refresh provenance](docs/DATA-SOURCES.md#2026-12-08-refresh-v025)

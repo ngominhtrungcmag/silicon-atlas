@@ -8,6 +8,8 @@
 
 Acceptance: no fabricated scores, clear missing-data states, exact source and license traceability, reproducible import, mobile accessibility and deterministic validation.
 
+See [feature plan](FEATURE-PLAN.md) for prioritized implementation details.
+
 ## v0.2 progress
 
 Catalog expanded; selected vendor specifications, share links, public Blender reference observations and guarded import tooling added. Remaining: verify all SKU metadata, download and validate full raw Blender snapshot, publish exact-cohort medians with sample distributions, add cross-vendor results and verify browser rendering.

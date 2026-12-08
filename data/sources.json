@@ -2,34 +2,34 @@
   {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/download/",
-    "status": "Active: indexed public version-filtered observations, including 5.3.0 (stable released 2026-11-10). Full raw archive not imported.",
+    "status": "Active: 232 CC0-1.0 observations. Live queries checked 2026-12-08 provide 56 Blender 5.3.0 GPU observations and 100 backend-filtered observations. The 5.3.1 and 5.4.0 queries returned zero rows.",
     "scope": "CPU/GPU rendering",
     "licenseUrl": "https://opendata.blender.org/download/",
-    "queryUrl": "https://opendata.blender.org/benchmarks/query/?blender_version=4.3.0&group_by=device_name",
+    "queryUrl": "https://opendata.blender.org/benchmarks/query/?blender_version=5.3.0&group_by=device_name",
     "links": [
       {
         "label": "Blender 5.3.0 query",
-        "url": "https://opendata.blender.org/benchmarks/query/blender_version=5.3.0&group_by=device_name"
+        "url": "https://opendata.blender.org/benchmarks/query/?blender_version=5.3.0&group_by=device_name"
       },
       {
         "label": "Blender 5.2.0 query",
-        "url": "https://opendata.blender.org/benchmarks/query/blender_version=5.2.0&group_by=device_name"
+        "url": "https://opendata.blender.org/benchmarks/query/?blender_version=5.2.0&group_by=device_name"
       },
       {
-        "label": "Native AMD HIP (all versions; external reference only)",
-        "url": "https://opendata.blender.org/benchmarks/query/compute_type=HIP&group_by=device_name"
+        "label": "Blender 5.3.0 AMD HIP query",
+        "url": "https://opendata.blender.org/benchmarks/query/?blender_version=5.3.0&group_by=device_name&compute_type=HIP"
       },
       {
-        "label": "Apple Metal (all versions; external reference only)",
-        "url": "https://opendata.blender.org/benchmarks/query/compute_type=METAL&device_name=Apple&group_by=device_name&operating_system=macOS"
+        "label": "Blender 5.3.0 Apple Metal query",
+        "url": "https://opendata.blender.org/benchmarks/query/?blender_version=5.3.0&group_by=device_name&compute_type=METAL"
       },
       {
         "label": "CC0 archive",
         "url": "https://opendata.blender.org/download/"
       },
       {
-        "label": "Current Blender releases",
-        "url": "https://www.blender.org/releases/"
+        "label": "Blender 5.3 stable releases",
+        "url": "https://download.blender.org/release/Blender5.3/"
       }
     ]
   },
@@ -100,13 +100,21 @@
   {
     "name": "Open GPU Benchmarks",
     "url": "https://opengpubenchmarks.com/",
-    "status": "Limited pilot: 2 official table observations from release 1.20.0.0. Independent community source; exact test benches separated. No dashboard scaffold data.",
+    "status": "Limited pilot: 7 official CC-BY-4.0 observations from release 1.20.0.0 (2026-11-22), checked 2026-12-08. Each OS, upscaling and test-bench combination has its own dataset.",
     "scope": "Gaming FPS / 1% lows",
     "licenseUrl": "https://opengpubenchmarks.com/license/",
     "links": [
       {
         "label": "Published benchmark tables",
         "url": "https://opengpubenchmarks.com/benchmarks/"
+      },
+      {
+        "label": "GPU API",
+        "url": "https://opengpubenchmarks.com/api/v1/gpus.json"
+      },
+      {
+        "label": "Test-bench API",
+        "url": "https://opengpubenchmarks.com/api/v1/testbenches.json"
       },
       {
         "label": "CC BY 4.0 data license",

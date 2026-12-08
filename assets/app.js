@@ -1,14 +1,26 @@
-import {csv,parseSelection,visibleChips,generationGroups,niceAxis,chartDatasets,readChartState,chartURL,displayTier,chartGroups,pointLanes} from './model.js';
+import {csv,parseSelection,visibleChips,niceAxis,chartDatasets,readChartState,chartURL,displayTier,chartGroups,pointLanes,tileLabels} from './model.js';
 const $=id=>document.getElementById(id);
 const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=String(value);if(cls)node.className=cls;return node;};
-const link=(url,label)=>{const node=el('a',label);if(typeof url==='string'&&/^https:\/\//.test(url))node.href=url;return node;};
+const link=(url,label)=>{
+  const node=el('a',label);
+  if(typeof url==='string'&&/^https:\/\//.test(url)){
+    node.href=url;node.target='_blank';node.rel='noopener noreferrer';
+  }
+  return node;
+};
 const load=async file=>{const response=await fetch(new URL('../data/'+file,import.meta.url));if(!response.ok)throw Error('Unable to load '+file);return response.json();};
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const colors={Apple:'apple',Intel:'intel',AMD:'amd',NVIDIA:'nvidia',Qualcomm:'qualcomm'};
 const color=(node,vendor)=>{node.style.setProperty('--vendor-color','var(--'+(colors[vendor]||'other')+')');return node;};
 const dot=vendor=>color(el('span',undefined,'vendor-dot'),vendor);
 const stateTheme=()=>document.documentElement.dataset.theme||'auto';
-function applyTheme(value){if(value==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=value;$('theme-label').textContent=value[0].toUpperCase()+value.slice(1);try{localStorage.setItem('silicon-atlas-theme',value);}catch{}}
+function applyTheme(value){
+  if(value==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=value;
+  const label=value[0].toUpperCase()+value.slice(1);
+  $('theme-label').textContent=label;
+  $('theme').setAttribute('aria-label',`Theme: ${label}. Switch theme`);
+  try{localStorage.setItem('silicon-atlas-theme',value);}catch{}
+}
 try{const saved=localStorage.getItem('silicon-atlas-theme');if(['auto','light','dark'].includes(saved))applyTheme(saved);}catch{}
 $('theme').onclick=()=>applyTheme({auto:'light',light:'dark',dark:'auto'}[stateTheme()]);
 try{
@@ -29,14 +41,34 @@ try{
   function familyOptions(){const names=[...new Set(chips.filter(c=>!state.vendor||c.vendor===state.vendor).map(c=>c.family))].sort();if(!names.includes(state.family))state.family='';setOptions($('family'),names.map(n=>[n,n]),'All families');$('family').value=state.family;}
   for(const vendor of ['',...vendors]){const b=el('button');b.type='button';b.dataset.vendor=vendor;if(vendor)b.append(dot(vendor));b.append(document.createTextNode(vendor||'All chips'));b.onclick=()=>{state.vendor=vendor;familyOptions();sync();render();};$('vendor-tabs').append(b);}
   familyOptions();setOptions($('category'),[...new Set(chips.map(c=>c.category))].sort().map(n=>[n,n]),'All categories');$('category').value=state.category;
-  function datasetOptions(){const list=filtered(),ids=new Set(list.map(c=>c.id));setOptions($('metric'),datasets.map(d=>[d.id,d.label+' ('+d.rows.filter(r=>ids.has(r.chipId)).length+' results)']),datasets.length?null:'No approved data');$('metric').value=state.dataset;$('metric').disabled=!datasets.length;}
-  datasetOptions();
+  function datasetOptions(list){
+    const ids=new Set(list.map(c=>c.id));
+    let best, bestCount=0;
+    const options=datasets.map(d=>{
+      const count=d.rows.filter(r=>ids.has(r.chipId)).length;
+      if(d.id!==state.dataset&&count>bestCount){best=d;bestCount=count;}
+      return [d.id,`${d.label} (${count} results)`];
+    });
+    setOptions($('metric'),options,datasets.length?null:'No approved data');
+    $('metric').value=state.dataset;$('metric').disabled=!datasets.length;
+    return best;
+  }
   $('search').value=state.query;
   for(const id of ['family','category','metric','search'])$(id).addEventListener(id==='search'?'input':'change',()=>{state[({metric:'dataset',search:'query'})[id]||id]=$(id).value;sync();render();});
   for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{state.mode=b.dataset.mode;sync();render();};
-  function share(){const url=chartURL(location.href,state,[...selected]);if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{$('share-status').textContent='Link copied.';}).catch(()=>fallback(url));else fallback(url);}
-  function fallback(url){const a=el('a','Open shareable link');a.href=url;$('share-status').replaceChildren(a);}
-  $('share').onclick=share;$('chart-share').onclick=share;$('clear').onclick=()=>{selected.clear();sync();render();};
+  async function share(targetId){
+    const status=$(targetId),url=chartURL(location.href,state,[...selected]);
+    status.replaceChildren();
+    try{
+      await navigator.clipboard.writeText(url);
+      status.textContent='Link copied.';
+    }catch{
+      const a=el('a','Open shareable link');a.href=url;status.replaceChildren(a);
+    }
+  }
+  $('share').onclick=()=>share('compare-share-status');
+  $('chart-share').onclick=()=>share('share-status');
+  $('clear').onclick=()=>{selected.clear();sync();render();};
   $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([csv(filtered())],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='silicon-atlas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   for(const s of sources){const card=el('article',undefined,'source-card');card.append(link(s.url,s.name),el('p',s.scope),el('p',s.status,'small'));for(const entry of s.links||[]){const p=el('p',undefined,'small');p.append(link(entry.url,entry.label));card.append(p);}$('source-list').append(card);}
   const tierColors={Base:'var(--tier-base)',Pro:'var(--tier-pro)',Max:'var(--tier-max)',Ultra:'var(--tier-ultra)','60 class':'var(--tier-base)','70 class':'var(--tier-pro)','80 class':'var(--tier-max)','90 class':'var(--tier-ultra)',Other:'var(--other)'};
@@ -46,25 +78,45 @@ try{
     const b=el('button',undefined,'chip-tile');b.type='button';b.dataset.chip=chip.id;
     b.style.setProperty('--chip-color',pointColor(chip,byTier));
     b.setAttribute('aria-pressed',String(selected.has(chip.id)));b.disabled=selected.size>=4&&!selected.has(chip.id);
-    const apple=chip.vendor==='Apple'&&chip.family==='M-series',geforce=chip.vendor==='NVIDIA'&&chip.family==='GeForce';
-    const parts=apple?chip.name.replace(/^Apple /,'').split(' '):geforce?chip.name.replace(/^GeForce RTX /,'').split(' '):[chip.name.replace(/^Core /,'').replace(/^Ryzen /,'').replace(/^Radeon /,''),''];
-    b.append(el('span',undefined,'tile-dot'),el('span',parts[0],'tile-name'),el('span',parts.slice(1).join(' ')|| (apple?'BASE':geforce?'RTX':chip.vendor),'tile-sub'));
+    const {primary,secondary}=tileLabels(chip),name=el('span',primary,'tile-name'),sub=el('span',secondary,'tile-sub');
+    if(primary.length>4)name.classList.add('compact');
+    if(secondary.length>8)sub.classList.add('compact');
+    b.append(el('span',undefined,'tile-dot'),name,sub);
     if(state.mode==='benchmark'&&!record)b.classList.add('unmeasured');
     b.title=(record?.deviceName||chip.name)+(record?' · '+fmt(record.score)+' '+record.unit+' · n='+record.sampleCount:' · no score in selected dataset');
     b.setAttribute('aria-label','Compare '+chip.name+(record?', score '+fmt(record.score):', no score'));
     b.onclick=()=>toggle(chip.id);return b;
   }
-  function plotPoint(chip,record,max,lane,byTier){
+  const laneTop=lane=>(lane*26+22)+'px';
+  function plotPoint(chip,record,max,lane,byTier,rowIndex){
+    const ratio=record.score/max;
     const b=el('button',undefined,'score-point');b.type='button';b.dataset.point=chip.id;
-    b.style.setProperty('--point-color',pointColor(chip,byTier));b.style.left=(100*record.score/max)+'%';b.style.top=(lane*26+22)+'px';
+    b.style.setProperty('--point-color',pointColor(chip,byTier));b.style.left=(100*ratio)+'%';b.style.top=laneTop(lane);
     b.title=(record.deviceName||chip.name)+' — '+fmt(record.score)+' '+record.unit+' · n='+record.sampleCount;
     b.setAttribute('aria-label','Compare '+b.title);b.setAttribute('aria-pressed',String(selected.has(chip.id)));b.disabled=selected.size>=4&&!selected.has(chip.id);
-    const tip=el('span',b.title,'point-tip');b.append(tip);b.onclick=()=>toggle(chip.id);return b;
+    const tip=el('span',b.title,'point-tip');
+    if(rowIndex===0)tip.classList.add('tip-below');
+    if(ratio<.18)tip.classList.add('tip-left');
+    if(ratio>.82)tip.classList.add('tip-right');
+    b.append(tip);b.onclick=()=>toggle(chip.id);return b;
   }
-  function groupLabel(group){const d=el('div',undefined,'group-label');d.append(el('strong',group.label),el('small',group.vendor+' · '+group.family));return d;}
+  const chartScroll=$('chart-scroll');
+  function fitPointTips(){
+    const {left,right}=chartScroll.getBoundingClientRect();
+    for(const tip of chartScroll.querySelectorAll('.score-point:is(:hover, :focus-visible) .point-tip')){
+      tip.style.translate='none';
+      const bounds=tip.getBoundingClientRect();
+      const offset=Math.max(0,left-bounds.left)-Math.max(0,bounds.right-right);
+      if(offset)tip.style.translate=offset+'px';
+    }
+  }
+  chartScroll.addEventListener('pointerover',fitPointTips);
+  chartScroll.addEventListener('focusin',fitPointTips);
+  chartScroll.addEventListener('scroll',fitPointTips);
+  window.addEventListener('resize',fitPointTips);
   function empty(message,description){const d=el('div',undefined,'empty-state');d.append(el('strong',message),el('p',description));return d;}
   function summary(items){$('stats').replaceChildren();for(const [label,value,note] of items){const d=el('div');d.append(el('span',label,'summary-label'),el('strong',value,'summary-value'),el('span',note,'summary-note'));$('stats').append(d);}}
-  function renderChart(list,obs){
+  function renderChart(list,obs,bestDataset){
     const d=active(),shown=list.filter(c=>obs.has(c.id)),isCatalog=state.mode==='catalog';
     // Keep complete generation blocks for measured rows, while excluding unrelated unmeasured generations.
     const groups=chartGroups(list,isCatalog?null:new Set(shown.map(c=>c.id)));
@@ -72,6 +124,7 @@ try{
     const byTier=tierMode(groupedChips);
     const axis=niceAxis(shown.map(c=>obs.get(c.id).score));
     const chart=$('chart');chart.classList.toggle('has-axis',!isCatalog&&shown.length>0);chart.replaceChildren();
+    if(chart.classList.contains('has-axis'))chart.style.setProperty('--range-label-length',Math.max(...shown.map(c=>fmt(obs.get(c.id).score).length)));
     $('metric-field').hidden=isCatalog;
     $('chart-kicker').textContent=isCatalog?'CHIP GENERATIONS':'BENCHMARK RESULTS';
     $('chart-heading').textContent=isCatalog?'Silicon generation map':d?.label||'No benchmark dataset';
@@ -83,12 +136,23 @@ try{
     }else{
       const sorted=shown.map(c=>({chip:c,record:obs.get(c.id)})).sort((a,b)=>d?.higherIsBetter?b.record.score-a.record.score:a.record.score-b.record.score);
       const best=sorted[0];summary([['Best displayed score',best?fmt(best.record.score):'—',best?.chip.name||'No matching result'],['Coverage',shown.length+' / '+list.length,'Matching chips with scores'],['Submissions',shown.length?fmt(shown.reduce((n,c)=>n+(obs.get(c.id).sampleCount||0),0)):'—','Sum of reported sample counts']]);
-      if(!shown.length){const e=empty('No benchmark scores for this selection','Switch to Catalog to see these chips. No scores are estimated.');const b=el('button','View catalog');b.onclick=()=>{state.mode='catalog';sync();render();};e.append(b);chart.append(e);}
+      if(!shown.length){
+        const e=empty('No benchmark scores for this selection',bestDataset?'Try another dataset or view these chips in the catalog.':'Switch to Catalog to see these chips. No scores are estimated.');
+        const actions=el('div',undefined,'actions'),catalog=el('button','View catalog');
+        catalog.onclick=()=>{state.mode='catalog';sync();render();document.querySelector('[data-mode="catalog"]').focus();};
+        actions.append(catalog);
+        if(bestDataset){
+          const switchDataset=el('button','Switch to '+bestDataset.label);
+          switchDataset.onclick=()=>{state.dataset=bestDataset.id;sync();render();$('metric').focus();};
+          actions.append(switchDataset);
+        }
+        e.append(actions);chart.append(e);
+      }
     }
     if(groups.length){
       const axisRow=el('div',undefined,'atlas-axis-row');axisRow.append(el('span','CHIP GENERATION / VARIANTS','axis-caption'));
       if(!isCatalog)axisRow.append(el('span',d.unit+' · '+(d.higherIsBetter?'higher':'lower')+' is better','axis-caption'));chart.append(axisRow);
-      for(const g of groups){
+      for(const [rowIndex,g] of groups.entries()){
         const row=el('div',undefined,isCatalog?'atlas-row catalog-only':'atlas-row');
         const group=el('div',undefined,'atlas-group'),label=el('div',undefined,'atlas-group-label');
         label.append(el('strong',g.label),el('small',g.vendor+' · '+g.family));
@@ -103,12 +167,11 @@ try{
           for(const tick of axis.ticks){const line=el('span',undefined,'atlas-gridline');line.style.left=(100*tick/axis.max)+'%';grid.append(line);}
           panel.append(grid);const track=el('div',undefined,'atlas-track-inner');
           track.style.height=Math.max(48,placed.laneCount*26+18)+'px';
-          if(points.length){
-            const min=Math.min(...points.map(p=>p.score)),max=Math.max(...points.map(p=>p.score));
+          if(placed.points.length){
+            const min=placed.points[0].score,maxPoint=placed.points.at(-1),max=maxPoint.score;
             const band=el('div',undefined,'atlas-range');band.style.left=(100*min/axis.max)+'%';band.style.width=(100*(max-min)/axis.max)+'%';band.style.height=Math.max(30,placed.laneCount*26+4)+'px';track.append(band);
-            for(const p of placed.points)track.append(plotPoint(p.chip,p.record,axis.max,p.lane,byTier));
-            const end=el('span',fmt(max),'atlas-range-end');end.style.left=(100*max/axis.max)+'%';
-            if(max/axis.max>.8)end.classList.add('before');track.append(end);
+            for(const p of placed.points)track.append(plotPoint(p.chip,p.record,axis.max,p.lane,byTier,rowIndex));
+            const end=el('span',fmt(max),'atlas-range-end');end.style.left=(100*max/axis.max)+'%';end.style.top=laneTop(maxPoint.lane);track.append(end);
           }
           panel.append(track);row.append(panel);
         }
@@ -153,7 +216,7 @@ try{
   }
   function renderTable(list,obs){
     $('count').textContent=list.length+' catalog entries · '+list.filter(c=>obs.has(c.id)).length+' available scores';$('rows').replaceChildren();
-    for(const c of list){const record=obs.get(c.id),tr=el('tr'),check=el('input');check.type='checkbox';check.checked=selected.has(c.id);check.disabled=selected.size>=4&&!check.checked;check.setAttribute('aria-label','Compare '+c.name);check.onchange=()=>toggle(c.id);
+    for(const c of list){const record=obs.get(c.id),tr=el('tr'),check=el('input');check.type='checkbox';check.checked=selected.has(c.id);tr.classList.toggle('is-selected',check.checked);check.disabled=selected.size>=4&&!check.checked;check.setAttribute('aria-label','Compare '+c.name);check.onchange=()=>toggle(c.id);
       const cell=el('td');cell.append(check);const name=el('td');const strong=el('strong');strong.append(dot(c.vendor),document.createTextNode(c.name));name.append(strong,el('span',c.vendor,'small'));if(record?.deviceName&&record.deviceName!==c.name)name.append(el('span',record.deviceName,'small'));
       const src=el('td');src.append(link(record?.sourceUrl||c.specSource||c.source,record?(record.provider||'Benchmark'):c.specSource?'Specs':'Vendor'));
       tr.append(cell,name,el('td',c.family),el('td',c.category),el('td',c.year,'number'),el('td',record?fmt(record.score):'—','number'),el('td',record?fmt(record.sampleCount):'—','number'),src);$('rows').append(tr);
@@ -162,7 +225,7 @@ try{
   function render(){
     for(const b of $('vendor-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.vendor===state.vendor));
     for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode));
-    datasetOptions();const list=filtered(),obs=observations();renderChart(list,obs);renderCompare(obs);renderTable(list,obs);
+    const list=filtered(),obs=observations(),bestDataset=datasetOptions(list);renderChart(list,obs,bestDataset);renderCompare(obs);renderTable(list,obs);
   }
   render();
 }catch(error){$('dataset-meta').textContent='Dataset unavailable: '+error.message;$('chart-notice').textContent='Unable to load data. Serve the project over HTTP, then refresh.';console.error(error);}

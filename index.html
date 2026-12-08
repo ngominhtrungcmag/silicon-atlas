@@ -21,7 +21,7 @@
     <nav aria-label="Page navigation">
       <a href="#evolution">Charts</a><a href="#explorer">Data</a><a href="#sources">Methodology</a>
       <a href="https://github.com/ngominhtrungcmag/silicon-atlas">GitHub ↗</a>
-      <button id="theme" class="icon-button" type="button" aria-label="Change color theme">◐ <span id="theme-label">Auto</span></button>
+      <button id="theme" class="icon-button" type="button" aria-label="Theme: Auto. Switch theme">◐ <span id="theme-label">Auto</span></button>
     </nav>
   </header>
   <main>
@@ -49,7 +49,8 @@
       <article class="chart-card">
         <div class="chart-header">
           <div><div class="eyebrow" id="chart-kicker">GENERATION VIEW</div><h2 id="chart-heading">Performance across generations</h2><p id="chart-description"></p></div>
-          <button id="chart-share" class="plain-button" type="button">Copy chart link ↗</button>
+          <div><button id="chart-share" class="plain-button" type="button">Copy chart link ↗</button>
+            <p id="share-status" class="small" role="status"></p></div>
         </div>
         <div id="stats" class="summary" aria-label="Chart summary"></div>
         <div id="chart-notice" class="notice" role="status"></div>
@@ -59,7 +60,6 @@
         <div id="legend" class="legend"></div>
         <div class="chart-foot"><span id="chart-source"></span><span>Choose a tile or a score dot to compare · up to 4</span></div>
       </article>
-      <p id="share-status" class="small" role="status"></p>
     </section>
 
     <section class="section-block" aria-labelledby="insights-heading">
@@ -70,6 +70,7 @@
     <section class="section-block" id="compare" aria-labelledby="compare-heading">
       <div class="section-head"><div><div class="eyebrow">SIDE BY SIDE</div><h2 id="compare-heading">Common comparisons</h2></div>
         <div class="actions"><button id="share" type="button">Copy comparison link</button><button id="clear" type="button">Clear</button></div></div>
+      <p id="compare-share-status" class="small" role="status"></p>
       <p>Select up to four chip tiles or table rows. Relative score differences are shown only inside the active benchmark dataset.</p>
       <div id="comparison" class="compare-grid"></div>
     </section>
