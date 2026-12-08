@@ -74,7 +74,7 @@ try{
     $('chart-kicker').textContent=isCatalog?'CHIP GENERATIONS':'BENCHMARK RESULTS';
     $('chart-heading').textContent=isCatalog?'Silicon generation map':d?.label||'No benchmark dataset';
     $('chart-description').textContent=isCatalog?'Generations and product variants. No performance values are implied.':d?d.rows[0].workload+' · '+d.unit+' · '+(d.higherIsBetter?'Higher is better':'Lower is better'):'Choose Catalog while measured datasets are pending.';
-    $('chart-notice').textContent=isCatalog?'Catalog records are provisional.':d?.reference?'Public reference medians · mixed or unknown system conditions · not a controlled ranking.':d?'Strict dataset — selected test cohort only.':'No strict measured dataset is currently available.';
+    $('chart-notice').textContent=isCatalog?'Catalog records are provisional.':d?.reference?'Reference only — public medians · mixed or unknown system conditions · not a controlled ranking.':d?'Strict dataset — selected test cohort only.':'No strict measured dataset is currently available.';
     if(isCatalog){
       summary([['Catalog entries',fmt(list.length),'Current filters'],['Families',fmt(new Set(list.map(c=>c.family)).size),'Distinct product lines'],['Release years',list.length?Math.min(...list.map(c=>c.year))+'–'+Math.max(...list.map(c=>c.year)):'—','Provisional catalog']]);
       if(!list.length)chart.append(empty('No catalog entries','Change the manufacturer, family or search filter.'));
