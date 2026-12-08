@@ -21,9 +21,9 @@ npm start
 
 Open http://localhost:8080. For GitHub Pages choose Settings → Pages → Deploy from a branch → main / (root). Deployment is not enabled by this commit.
 
-## Current scope (v0.2)
+## Current scope (v0.2.1)
 
-- Responsive catalog, filters, comparison of up to four chips, release timeline, CSV export and light/dark themes.
+- Chart-first, generation-grouped benchmark board with original chip tiles, vendor tabs, family/category/search filters, zero-based score axis, catalog mode, dynamic observations, full data table, comparison of up to four chips, CSV export and automatic/light/dark themes. Chart and comparison links retain filters and selections. No benchmark is invented for missing hardware.
 - 92 provisional catalog entries across Apple, Intel, AMD, NVIDIA and Qualcomm. Six entries have selected specification fields reviewed against vendor documentation; other metadata needs review.
 - Shareable comparison URLs, chronological performance bars, and 10 observed Blender 4.3.0 provider medians in a separate reference dataset. Mixed/unknown test conditions are not admitted to the strict benchmark dataset. No synthetic scores in production data. See [import instructions](collectors/blender/README.md).
 - [Sources](data/sources.json), [methodology](docs/METHODOLOGY.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [credits](CREDITS.md).
@@ -31,3 +31,7 @@ Open http://localhost:8080. For GitHub Pages choose Settings → Pages → Deplo
 ## Licensing
 
 Project code license is pending maintainer selection. Third-party data rights are separate. Do not import or redistribute benchmark data without checking terms.
+
+## UI design
+
+See [UI design notes](docs/UI-DESIGN.md) for the chart layout, independent design and reference-data boundaries.

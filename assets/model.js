@@ -6,3 +6,51 @@ export function csv(chips){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';r
 export function parseSelection(search,chips){const valid=new Set(chips.map(c=>c.id));return [...new Set((new URLSearchParams(search).get('compare')||'').split(',').filter(id=>valid.has(id)))].slice(0,4);}
 export function shareURL(href,ids){const url=new URL(href);if(ids.length)url.searchParams.set('compare',ids.join(','));else url.searchParams.delete('compare');return url.toString();}
 export function evolutionPoints(records,chips){const index=new Map(chips.map(c=>[c.id,c]));return records.filter(r=>index.has(r.chipId)&&Number.isFinite(r.score)&&r.score>0).map(r=>({...r,year:index.get(r.chipId).year,name:index.get(r.chipId).name,vendor:index.get(r.chipId).vendor,family:index.get(r.chipId).family})).sort((a,b)=>a.year-b.year||a.name.localeCompare(b.name));}
+
+export function chartDatasets(records,references){
+  const result=[];
+  // Public reference observations never enter strict cohorts.
+  const referenceGroups=new Map();
+  for(const r of references.filter(r=>r.status==='reference-only'&&Number.isFinite(r.score)&&r.score>0)){
+    const key=JSON.stringify([r.suite,r.version,r.workload,r.unit,r.aggregation,r.backend,r.os]);
+    if(!referenceGroups.has(key))referenceGroups.set(key,[]);
+    referenceGroups.get(key).push(r);
+  }
+  for(const [key,rows] of referenceGroups){const r=rows[0];result.push({id:'reference:'+key,label:r.suite+' '+r.version+' · public reference',reference:true,unit:r.unit,higherIsBetter:true,rows});}
+  const keys=[...new Set(records.filter(r=>r.status==='measured').map(cohortKey))];
+  for(const key of keys){const rows=rank(records,key);if(!rows.length)continue;const r=rows[0];result.push({id:'strict:'+key,label:[r.suite+' '+r.version,r.workload,r.backend,r.configurationKey].join(' · '),reference:false,unit:r.unit,higherIsBetter:r.higherIsBetter,rows});}
+  return result;
+}
+export function visibleChips(chips,filters={}){
+  return filterChips(chips,filters).filter(c=>!filters.family||c.family===filters.family);
+}
+export function generationGroups(chips){
+  const groups=new Map();
+  for(const c of chips){
+    // Explicit catalog generations first. Otherwise use the release year, not guessed architecture.
+    const generation=c.generation||String(c.year);
+    const key=JSON.stringify([c.vendor,c.family,generation]);
+    if(!groups.has(key))groups.set(key,{key,label:generation,vendor:c.vendor,family:c.family,year:c.year,chips:[]});
+    const g=groups.get(key);g.year=Math.min(g.year,c.year);g.chips.push(c);
+  }
+  return [...groups.values()].map(g=>({...g,chips:g.chips.sort((a,b)=>a.year-b.year||a.name.localeCompare(b.name,undefined,{numeric:true}))})).sort((a,b)=>a.vendor.localeCompare(b.vendor)||a.family.localeCompare(b.family)||a.year-b.year||a.label.localeCompare(b.label,undefined,{numeric:true}));
+}
+export function niceAxis(scores){
+  const max=Math.max(0,...scores.filter(s=>Number.isFinite(s)&&s>0));
+  if(!max)return {max:1,ticks:[0,1]};
+  const raw=max/5,power=10**Math.floor(Math.log10(raw)),factor=[1,2,2.5,5,10].find(x=>x*power>=raw)||10;
+  const step=power*factor,top=Math.ceil(max/step)*step;
+  return {max:top,ticks:Array.from({length:Math.round(top/step)+1},(_,i)=>Number((i*step).toPrecision(12)))};
+}
+export function readChartState(search,chips,datasets){
+  const q=new URLSearchParams(search);
+  const vendor=q.get('vendor')||'',family=q.get('family')||'',category=q.get('category')||'';
+  return {vendor:chips.some(c=>c.vendor===vendor)?vendor:'',family:chips.some(c=>c.family===family&&(!vendor||c.vendor===vendor))?family:'',category:chips.some(c=>c.category===category)?category:'',query:(q.get('q')||'').slice(0,100),mode:q.get('view')==='catalog'?'catalog':'benchmark',dataset:datasets.find(d=>d.id===q.get('dataset'))?.id||datasets[0]?.id||''};
+}
+export function chartURL(href,state,ids){
+  const url=new URL(shareURL(href,ids));
+  for(const [param,value] of [['vendor',state.vendor],['family',state.family],['category',state.category],['q',state.query],['view',state.mode==='catalog'?'catalog':''],['dataset',state.dataset]]){
+    if(value)url.searchParams.set(param,value);else url.searchParams.delete(param);
+  }
+  return url.toString();
+}

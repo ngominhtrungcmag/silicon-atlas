@@ -1,1 +1,91 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore silicon generations and transparent hardware benchmarks."><title>Silicon Atlas — Hardware intelligence</title><link rel="stylesheet" href="assets/style.css"><script type="module" src="assets/app.js"></script></head><body><header><a class="brand" href="./">◈ SILICON ATLAS</a><nav><a href="#explorer">Explorer</a><a href="#evolution">Evolution</a><a href="#sources">Sources</a><a href="https://github.com/ngominhtrungcmag/silicon-atlas">GitHub ↗</a><button id="theme" type="button">Toggle theme</button></nav></header><main><section class="hero"><span class="eyebrow">OPEN HARDWARE INTELLIGENCE / 0.2</span><h1>Explore the evolution<br>of silicon.</h1><p>One atlas for CPUs, GPUs, SoCs and AI accelerators. Compare generations with traceable evidence, not marketing claims.</p><a class="primary" href="#explorer">Explore hardware ↓</a></section><section class="stats" id="stats" aria-label="Dataset summary"></section><section class="panel" id="explorer"><div class="heading"><div><span class="eyebrow">01 / CATALOG</span><h2>Hardware explorer</h2></div><button id="export">Export filtered CSV</button></div><div class="filters"><label>Search<input id="search" type="search" placeholder="Chip or family"></label><label>Vendor<select id="vendor"><option value="">All vendors</option></select></label><label>Category<select id="category"><option value="">All categories</option></select></label></div><p id="count" role="status"></p><div class="scroll"><table><thead><tr><th>Compare</th><th>Processor</th><th>Vendor</th><th>Family</th><th>Category</th><th>Year</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div></section><section class="panel"><span class="eyebrow">02 / SIDE BY SIDE</span><h2>Compare hardware</h2><p>Select up to four chips in the explorer. Missing results remain unknown, not zero.</p><div class="heading"><button id="share" type="button">Copy comparison link</button><button id="clear" type="button">Clear selection</button><span id="share-status" role="status"></span></div><div id="comparison" class="cards"></div></section><section class="panel" id="evolution"><span class="eyebrow">03 / GENERATIONS</span><h2>Silicon timeline</h2><p>Release-year overview, independent of benchmark scores.</p><div id="timeline"></div><h3>Performance evolution</h3><p>Strict benchmark cohorts only. Public mixed-condition observations are shown separately below.</p><div id="performance-evolution"></div></section><section class="panel" id="benchmarks"><span class="eyebrow">04 / EVIDENCE</span><h2>Benchmark results</h2><label>Comparable test cohort<select id="metric"></select></label><p id="bench-note" role="status"></p><div id="chart"></div><h3>Blender public reference — version 4.3.0</h3><p>Observed provider medians; OS, backend and other configurations may differ. This is a limited reference dataset, not a controlled cross-device ranking.</p><div id="reference-chart"></div><p><a href="https://opendata.blender.org/benchmarks/query/?blender_version=4.3.0&amp;group_by=device_name">Original query and sample counts</a></p></section><section class="panel" id="sources"><span class="eyebrow">05 / PROVENANCE</span><h2>Data sources</h2><p>Catalog references and candidate benchmark providers. Candidate sources are not automatically authorized for redistribution.</p><div id="source-list" class="cards"></div></section></main><footer>Silicon Atlas · Independent project inspired by <a href="https://github.com/bpetrynski/apple-m-chips-benchmarks">Apple M-Chips Benchmarks by @bpetrynski</a>. Original chart inspiration: <a href="https://www.reddit.com/user/AlborzDesign/">u/AlborzDesign</a>. <a href="CREDITS.md">Credits</a> · <a href="docs/METHODOLOGY.md">Methodology</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare silicon generations across Apple, Intel, AMD, NVIDIA and Qualcomm, with transparent benchmark sources.">
+  <meta name="theme-color" content="#f5f5f4">
+  <title>Silicon Atlas — Every generation on one chart</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#evolution">Skip to chart</a>
+  <header class="topbar">
+    <a class="brand" href="./"><img src="assets/mark.svg" alt="" width="26" height="26"> SILICON ATLAS</a>
+    <nav aria-label="Page navigation">
+      <a href="#evolution">Charts</a><a href="#explorer">Data</a><a href="#sources">Methodology</a>
+      <a href="https://github.com/ngominhtrungcmag/silicon-atlas">GitHub ↗</a>
+      <button id="theme" class="icon-button" type="button" aria-label="Change color theme">◐ <span id="theme-label">Auto</span></button>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="live-dot"></span> INDEPENDENT HARDWARE ATLAS <span> / </span> v0.2.1</div>
+      <h1 id="page-title">Silicon benchmarks<span>Every generation on one chart.</span></h1>
+      <p>Explore CPUs, GPUs and SoCs across vendors. Compare available benchmark scores and trace every result back to its source.</p>
+      <div class="meta" id="dataset-meta" aria-live="polite">Loading catalog…</div>
+    </section>
+
+    <section id="evolution" class="chart-section" aria-labelledby="chart-heading">
+      <div class="toolbar">
+        <div id="vendor-tabs" class="pills" role="group" aria-label="Filter by vendor"></div>
+        <div class="pills modes" role="group" aria-label="Visualization mode">
+          <button type="button" data-mode="benchmark" aria-pressed="true">Benchmark</button>
+          <button type="button" data-mode="catalog" aria-pressed="false">Catalog</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label>Family<select id="family"><option value="">All families</option></select></label>
+        <label>Category<select id="category"><option value="">All categories</option></select></label>
+        <label id="metric-field">Benchmark / dataset<select id="metric"></select></label>
+        <label>Find a chip<input id="search" type="search" placeholder="e.g. RTX 4090"></label>
+      </div>
+      <article class="chart-card">
+        <div class="chart-header">
+          <div><div class="eyebrow" id="chart-kicker">GENERATION VIEW</div><h2 id="chart-heading">Performance across generations</h2><p id="chart-description"></p></div>
+          <button id="chart-share" class="plain-button" type="button">Copy chart link ↗</button>
+        </div>
+        <div id="stats" class="summary" aria-label="Chart summary"></div>
+        <div id="chart-notice" class="notice" role="status"></div>
+        <div id="chart-scroll" class="chart-scroll" tabindex="0" role="region" aria-label="Scrollable hardware chart">
+          <div id="chart" class="plot"></div>
+        </div>
+        <div id="legend" class="legend"></div>
+        <div class="chart-foot"><span id="chart-source"></span><span>Choose a chip tile to compare · up to 4</span></div>
+      </article>
+      <p id="share-status" class="small" role="status"></p>
+    </section>
+
+    <section class="section-block" aria-labelledby="insights-heading">
+      <h2 id="insights-heading">Key observations</h2>
+      <div id="insights" class="insight-grid"></div>
+    </section>
+
+    <section class="section-block" id="compare" aria-labelledby="compare-heading">
+      <div class="section-head"><div><div class="eyebrow">SIDE BY SIDE</div><h2 id="compare-heading">Compare chips</h2></div>
+        <div class="actions"><button id="share" type="button">Copy comparison link</button><button id="clear" type="button">Clear</button></div></div>
+      <p>Select up to four chip tiles or table rows. Relative score differences are shown only inside the active benchmark dataset.</p>
+      <div id="comparison" class="compare-grid"></div>
+    </section>
+
+    <section class="section-block" id="explorer" aria-labelledby="data-heading">
+      <div class="section-head"><div><div class="eyebrow">FULL DATA</div><h2 id="data-heading">All chip scores</h2></div>
+        <button id="export" type="button">Export filtered catalog CSV</button></div>
+      <p id="count" class="small" role="status"></p>
+      <div class="table-card"><div class="table-scroll" tabindex="0" role="region" aria-label="Chip data table">
+        <table><thead><tr><th scope="col">Compare</th><th scope="col">Chip</th><th scope="col">Family</th><th scope="col">Category</th><th scope="col">Year</th><th scope="col" class="number">Score</th><th scope="col" class="number">Samples</th><th scope="col">Source</th></tr></thead><tbody id="rows"></tbody></table>
+      </div></div>
+      <p class="small">A dash means unavailable, not zero. Catalog dates and unreviewed SKU metadata are provisional.</p>
+    </section>
+
+    <section class="section-block" id="sources" aria-labelledby="source-heading">
+      <div class="eyebrow">EVIDENCE &amp; TRANSPARENCY</div><h2 id="source-heading">Sources and methodology</h2>
+      <p>Public reference observations and strict benchmark cohorts are separate. Candidate providers are not automatically approved for redistribution. <a href="docs/METHODOLOGY.md">Read the full methodology.</a></p>
+      <div id="source-list" class="source-grid"></div>
+    </section>
+  </main>
+  <footer><strong>Silicon Atlas</strong><p>Independent implementation inspired by <a href="https://github.com/bpetrynski/apple-m-chips-benchmarks">Apple M-Chips Benchmarks by @bpetrynski</a> and its original chart inspiration, <a href="https://www.reddit.com/user/AlborzDesign/">u/AlborzDesign</a>. No affiliation or upstream code reuse.</p><a href="CREDITS.md">Credits</a> · <a href="https://github.com/ngominhtrungcmag/silicon-atlas">Source repository</a></footer>
+</body>
+</html>

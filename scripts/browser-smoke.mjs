@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000},colorScheme:'light'});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+try{
+await page.goto('http://127.0.0.1:8080/',{waitUntil:'networkidle'});
+await page.locator('#chart .chip-tile').first().waitFor();
+assert.ok(await page.locator('#chart .chip-tile').count()>0);
+assert.match(await page.locator('#chart-notice').innerText(),/Reference only/);
+await mkdir('artifacts',{recursive:true});
+await page.screenshot({path:'artifacts/desktop-light.png',fullPage:true});
+await page.locator('#vendor-tabs [data-vendor="Apple"]').click();
+assert.match(await page.locator('#chart').innerText(),/No benchmark scores/);
+await page.getByRole('button',{name:'View catalog',exact:true}).click();
+assert.ok(await page.locator('#chart .chip-tile').count()>0);
+await page.locator('#chart .chip-tile').first().click();
+assert.equal(await page.locator('#comparison .compare-card').count(),1);
+await page.reload({waitUntil:'networkidle'});
+assert.equal(await page.locator('#comparison .compare-card').count(),1);
+await page.locator('#clear').click();
+await page.locator('#vendor-tabs [data-vendor="NVIDIA"]').click();
+await page.locator('[data-mode="benchmark"]').click();
+await page.locator('#theme').click();
+await page.locator('#theme').click();
+assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+await page.screenshot({path:'artifacts/desktop-dark.png',fullPage:true});
+await page.setViewportSize({width:390,height:844});
+assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Unexpected page-level horizontal overflow');
+await page.screenshot({path:'artifacts/mobile-dark.png',fullPage:true});
+assert.deepEqual(errors,[]);
+console.log('Browser smoke passed');
+}finally{await browser.close();}
