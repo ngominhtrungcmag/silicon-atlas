@@ -12,7 +12,8 @@ function applyTheme(value){if(value==='auto')delete document.documentElement.dat
 try{const saved=localStorage.getItem('silicon-atlas-theme');if(['auto','light','dark'].includes(saved))applyTheme(saved);}catch{}
 $('theme').onclick=()=>applyTheme({auto:'light',light:'dark',dark:'auto'}[stateTheme()]);
 try{
-  const [chips,records,references,sources]=await Promise.all(['chips.json','benchmarks.json','blender-reference.json','sources.json'].map(load));
+  const [chips,records,originalReferences,additionalReferences,sources]=await Promise.all(['chips.json','benchmarks.json','blender-reference.json','additional-references.json','sources.json'].map(load));
+  const references=[...originalReferences,...additionalReferences];
   const datasets=chartDatasets(records,references);
   const state=readChartState(location.search,chips,datasets);
   const selected=new Set(parseSelection(location.search,chips));
@@ -28,7 +29,8 @@ try{
   function familyOptions(){const names=[...new Set(chips.filter(c=>!state.vendor||c.vendor===state.vendor).map(c=>c.family))].sort();if(!names.includes(state.family))state.family='';setOptions($('family'),names.map(n=>[n,n]),'All families');$('family').value=state.family;}
   for(const vendor of ['',...vendors]){const b=el('button');b.type='button';b.dataset.vendor=vendor;if(vendor)b.append(dot(vendor));b.append(document.createTextNode(vendor||'All chips'));b.onclick=()=>{state.vendor=vendor;familyOptions();sync();render();};$('vendor-tabs').append(b);}
   familyOptions();setOptions($('category'),[...new Set(chips.map(c=>c.category))].sort().map(n=>[n,n]),'All categories');$('category').value=state.category;
-  setOptions($('metric'),datasets.map(d=>[d.id,d.label]),datasets.length?null:'No approved data');$('metric').value=state.dataset;$('metric').disabled=!datasets.length;
+  function datasetOptions(){const list=filtered(),ids=new Set(list.map(c=>c.id));setOptions($('metric'),datasets.map(d=>[d.id,d.label+' ('+d.rows.filter(r=>ids.has(r.chipId)).length+' results)']),datasets.length?null:'No approved data');$('metric').value=state.dataset;$('metric').disabled=!datasets.length;}
+  datasetOptions();
   $('search').value=state.query;
   for(const id of ['family','category','metric','search'])$(id).addEventListener(id==='search'?'input':'change',()=>{state[({metric:'dataset',search:'query'})[id]||id]=$(id).value;sync();render();});
   for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{state.mode=b.dataset.mode;sync();render();};
@@ -36,7 +38,7 @@ try{
   function fallback(url){const a=el('a','Open shareable link');a.href=url;$('share-status').replaceChildren(a);}
   $('share').onclick=share;$('chart-share').onclick=share;$('clear').onclick=()=>{selected.clear();sync();render();};
   $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([csv(filtered())],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='silicon-atlas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-  for(const s of sources){const card=el('article',undefined,'source-card');card.append(link(s.url,s.name),el('p',s.scope),el('p',s.status,'small'));$('source-list').append(card);}
+  for(const s of sources){const card=el('article',undefined,'source-card');card.append(link(s.url,s.name),el('p',s.scope),el('p',s.status,'small'));for(const entry of s.links||[]){const p=el('p',undefined,'small');p.append(link(entry.url,entry.label));card.append(p);}$('source-list').append(card);}
   const tierColors={Base:'var(--tier-base)',Pro:'var(--tier-pro)',Max:'var(--tier-max)',Ultra:'var(--tier-ultra)','60 class':'var(--tier-base)','70 class':'var(--tier-pro)','80 class':'var(--tier-max)','90 class':'var(--tier-ultra)',Other:'var(--other)'};
   const tierMode=list=>{const families=new Set(list.map(c=>c.vendor+' / '+c.family));return families.size===1&&list.length>0&&(list[0].vendor==='Apple'||(list[0].vendor==='NVIDIA'&&list[0].family==='GeForce'));};
   const pointColor=(chip,byTier)=>byTier?(tierColors[displayTier(chip)]||tierColors.Other):'var(--'+(colors[chip.vendor]||'other')+')';
@@ -48,14 +50,14 @@ try{
     const parts=apple?chip.name.replace(/^Apple /,'').split(' '):geforce?chip.name.replace(/^GeForce RTX /,'').split(' '):[chip.name.replace(/^Core /,'').replace(/^Ryzen /,'').replace(/^Radeon /,''),''];
     b.append(el('span',undefined,'tile-dot'),el('span',parts[0],'tile-name'),el('span',parts.slice(1).join(' ')|| (apple?'BASE':geforce?'RTX':chip.vendor),'tile-sub'));
     if(state.mode==='benchmark'&&!record)b.classList.add('unmeasured');
-    b.title=chip.name+(record?' · '+fmt(record.score)+' '+record.unit+' · n='+record.sampleCount:' · no score in selected dataset');
+    b.title=(record?.deviceName||chip.name)+(record?' · '+fmt(record.score)+' '+record.unit+' · n='+record.sampleCount:' · no score in selected dataset');
     b.setAttribute('aria-label','Compare '+chip.name+(record?', score '+fmt(record.score):', no score'));
     b.onclick=()=>toggle(chip.id);return b;
   }
   function plotPoint(chip,record,max,lane,byTier){
     const b=el('button',undefined,'score-point');b.type='button';b.dataset.point=chip.id;
     b.style.setProperty('--point-color',pointColor(chip,byTier));b.style.left=(100*record.score/max)+'%';b.style.top=(lane*26+22)+'px';
-    b.title=chip.name+' — '+fmt(record.score)+' '+record.unit+' · n='+record.sampleCount;
+    b.title=(record.deviceName||chip.name)+' — '+fmt(record.score)+' '+record.unit+' · n='+record.sampleCount;
     b.setAttribute('aria-label','Compare '+b.title);b.setAttribute('aria-pressed',String(selected.has(chip.id)));b.disabled=selected.size>=4&&!selected.has(chip.id);
     const tip=el('span',b.title,'point-tip');b.append(tip);b.onclick=()=>toggle(chip.id);return b;
   }
@@ -73,8 +75,8 @@ try{
     $('metric-field').hidden=isCatalog;
     $('chart-kicker').textContent=isCatalog?'CHIP GENERATIONS':'BENCHMARK RESULTS';
     $('chart-heading').textContent=isCatalog?'Silicon generation map':d?.label||'No benchmark dataset';
-    $('chart-description').textContent=isCatalog?'Generations and product variants. No performance values are implied.':d?d.rows[0].workload+' · '+d.unit+' · '+(d.higherIsBetter?'Higher is better':'Lower is better'):'Choose Catalog while measured datasets are pending.';
-    $('chart-notice').textContent=isCatalog?'Catalog records are provisional.':d?.reference?'Reference only — public medians · mixed or unknown system conditions · not a controlled ranking.':d?'Strict dataset — selected test cohort only.':'No strict measured dataset is currently available.';
+    $('chart-description').textContent=isCatalog?'Generations and product variants. No performance values are implied.':d?d.rows[0].workload+' · '+d.rows[0].aggregation+' · '+d.unit+' · '+(d.higherIsBetter?'Higher is better':'Lower is better'):'Choose Catalog while measured datasets are pending.';
+    $('chart-notice').textContent=isCatalog?'Catalog records are provisional.':d?.reference?'Reference only — '+d.note:d?'Strict dataset — selected test cohort only.':'No strict measured dataset is currently available.';
     if(isCatalog){
       summary([['Catalog entries',fmt(list.length),'Current filters'],['Families',fmt(new Set(list.map(c=>c.family)).size),'Distinct product lines'],['Release years',list.length?Math.min(...list.map(c=>c.year))+'–'+Math.max(...list.map(c=>c.year)):'—','Provisional catalog']]);
       if(!list.length)chart.append(empty('No catalog entries','Change the manufacturer, family or search filter.'));
@@ -121,7 +123,7 @@ try{
     if(byTier){const seen=new Set(groupedChips.map(displayTier));for(const tier of seen){const s=el('span'),circle=el('span',undefined,'vendor-dot');circle.style.setProperty('--vendor-color',tierColors[tier]||tierColors.Other);s.append(circle,document.createTextNode(tier));$('legend').append(s);}}
     else for(const v of [...new Set(groupedChips.map(c=>c.vendor))]){const s=el('span');s.append(dot(v),document.createTextNode(v));$('legend').append(s);}
     if(!isCatalog&&groupedChips.some(c=>!obs.has(c.id)))$('legend').append(el('span','Outlined tile = no score'));
-    $('chart-source').replaceChildren();if(isCatalog)$('chart-source').textContent='Source: vendor catalog references';else if(d){$('chart-source').append(link(d.rows[0].sourceUrl,d.reference?'Source: public provider query':'Source: published cohort'));if(d.reference&&d.rows[0].observedAt)$('chart-source').append(document.createTextNode(' · Observed '+d.rows[0].observedAt));}
+    $('chart-source').replaceChildren();if(isCatalog)$('chart-source').textContent='Source: vendor catalog references';else if(d){$('chart-source').append(link(d.rows[0].sourceUrl,d.reference?'Source: '+d.provider:'Source: published cohort'));if(d.reference&&d.rows[0].observedAt)$('chart-source').append(document.createTextNode(' · Observed '+d.rows[0].observedAt));}
     renderInsights(list,obs,d);
   }
   function renderInsights(list,obs,d){
@@ -133,7 +135,7 @@ try{
       if(sorted.length>1){const ratio=obs.get(top.id).score/obs.get(bottom.id).score;items.push(['Score spread',fmt(Math.abs(ratio-1)*100)+'% difference relative to '+bottom.name+'. '+(d.reference?'Reference observations only.':'Selected cohort only.')]);}
     }
     items.push(['Data coverage',matched.length+' of '+list.length+' filtered chips have results in this benchmark dataset. Missing measurements are not zeros.']);
-    items.push(['Methodology',d?.reference?'Mixed-condition public medians are kept separate from strict test cohorts.':'Only matching benchmark definitions and test cohorts are compared.']);
+    items.push(['Methodology',d?.reference?d.note:'Only matching benchmark definitions and test cohorts are compared.']);
     for(const [title,body] of items){const a=el('article',undefined,'insight');a.append(el('h3',title),el('p',body));target.append(a);}
   }
   function renderCompare(obs){
@@ -141,6 +143,7 @@ try{
     const base=obs.get(ids[0]),d=active();
     for(const id of ids){const c=byId.get(id),record=obs.get(id);const card=el('article',undefined,'compare-card');const title=el('h3');title.append(dot(c.vendor),document.createTextNode(c.name));card.append(title,el('p',c.family+' · '+c.category+' · '+c.year));
       card.append(el('div',record?fmt(record.score):'—','score'),el('p',record?d.unit+' · n='+record.sampleCount+(d.reference?' · reference only':''):'No result in the selected dataset','small'));
+      if(record){card.append(el('p',record.deviceName||c.name,'small'));if(record.onePercentLow!=null)card.append(el('p','1% low: '+fmt(record.onePercentLow)+' FPS','small'));if(record.configurationKey)card.append(el('p',record.configurationKey,'small'));card.append(link(record.sourceUrl,'Benchmark source'));}
       if(base&&record&&id!==ids[0]){const delta=(record.score/base.score-1)*100;card.append(el('p',(delta>=0?'+':'')+fmt(delta)+'% raw score vs '+byId.get(ids[0]).name));}
       if(c.specifications){const dl=el('dl');for(const [key,value] of Object.entries(c.specifications)){dl.append(el('dt',key),el('dd',value));}card.append(dl);}
       else card.append(el('p','Detailed specs not reviewed.','small'));
@@ -151,15 +154,15 @@ try{
   function renderTable(list,obs){
     $('count').textContent=list.length+' catalog entries · '+list.filter(c=>obs.has(c.id)).length+' available scores';$('rows').replaceChildren();
     for(const c of list){const record=obs.get(c.id),tr=el('tr'),check=el('input');check.type='checkbox';check.checked=selected.has(c.id);check.disabled=selected.size>=4&&!check.checked;check.setAttribute('aria-label','Compare '+c.name);check.onchange=()=>toggle(c.id);
-      const cell=el('td');cell.append(check);const name=el('td');const strong=el('strong');strong.append(dot(c.vendor),document.createTextNode(c.name));name.append(strong,el('span',c.vendor,'small'));
-      const src=el('td');src.append(link(record?.sourceUrl||c.specSource||c.source,record?'Benchmark':c.specSource?'Specs':'Vendor'));
+      const cell=el('td');cell.append(check);const name=el('td');const strong=el('strong');strong.append(dot(c.vendor),document.createTextNode(c.name));name.append(strong,el('span',c.vendor,'small'));if(record?.deviceName&&record.deviceName!==c.name)name.append(el('span',record.deviceName,'small'));
+      const src=el('td');src.append(link(record?.sourceUrl||c.specSource||c.source,record?(record.provider||'Benchmark'):c.specSource?'Specs':'Vendor'));
       tr.append(cell,name,el('td',c.family),el('td',c.category),el('td',c.year,'number'),el('td',record?fmt(record.score):'—','number'),el('td',record?fmt(record.sampleCount):'—','number'),src);$('rows').append(tr);
     }
   }
   function render(){
     for(const b of $('vendor-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.vendor===state.vendor));
     for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode));
-    const list=filtered(),obs=observations();renderChart(list,obs);renderCompare(obs);renderTable(list,obs);
+    datasetOptions();const list=filtered(),obs=observations();renderChart(list,obs);renderCompare(obs);renderTable(list,obs);
   }
   render();
 }catch(error){$('dataset-meta').textContent='Dataset unavailable: '+error.message;$('chart-notice').textContent='Unable to load data. Serve the project over HTTP, then refresh.';console.error(error);}

@@ -1,11 +1,12 @@
 {
   "name": "silicon-atlas",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
     "start": "python3 -m http.server 8080",
-    "import:blender": "node collectors/blender/import.mjs"
+    "import:blender": "node collectors/blender/import.mjs",
+    "fetch:geekbench": "node collectors/geekbench/fetch.mjs"
   }
 }

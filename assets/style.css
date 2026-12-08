@@ -299,3 +299,6 @@ footer strong { color: var(--ink); }
   html { scroll-behavior: auto; }
   .score-point { transition: none; }
 }
+
+/* Keep long dataset and source labels contained on narrow viewports. */
+.source-card{min-width:0;overflow-wrap:anywhere}.filters select{max-width:100%;text-overflow:ellipsis}.table-scroll td .small{max-width:260px;white-space:normal}

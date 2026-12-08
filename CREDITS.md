@@ -9,3 +9,7 @@ Reviewed upstream commit: [54f7d6d](https://github.com/bpetrynski/apple-m-chips-
 ## Typography
 
 [Geist](https://vercel.com/font) and Geist Mono are from Vercel, in collaboration with Basement Studio. Font source: https://github.com/vercel/geist-font (SIL Open Font License 1.1). Loaded via Google Fonts with system fallbacks; no font files are bundled in this repository. This font license is independent of the original benchmark site's source-code license.
+
+## Benchmark data
+
+Blender Foundation and Blender Open Data community: https://opendata.blender.org/ (CC0 raw dataset; selected provider observations). Open GPU Benchmarks: https://opengpubenchmarks.com/ — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); release 1.20.0.0, selected official table rows mapped to Silicon Atlas chip IDs and reformatted. See docs/DATA-SOURCES.md. Geekbench is a Primate Labs product; its external charts are linked, not republished.

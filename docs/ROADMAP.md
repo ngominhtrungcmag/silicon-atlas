@@ -11,3 +11,7 @@ Acceptance: no fabricated scores, clear missing-data states, exact source and li
 ## v0.2 progress
 
 Catalog expanded; selected vendor specifications, share links, public Blender reference observations and guarded import tooling added. Remaining: verify all SKU metadata, download and validate full raw Blender snapshot, publish exact-cohort medians with sample distributions, add cross-vendor results and verify browser rendering.
+
+## v0.2.4 progress
+
+Expanded provider reference observations, source registry, dataset-aware labels and a private-staging Geekbench API adapter. Remaining: request authorized Geekbench key and reuse permission, verify provider payload, import native HIP/oneAPI and more CPU cohorts, review full Blender archive, and verify MLPerf result rights/system mapping.

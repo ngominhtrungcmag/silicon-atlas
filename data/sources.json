@@ -2,16 +2,36 @@
   {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/download/",
-    "status": "Raw archive CC0 (publisher download page); public query reference imported; full snapshot not downloaded",
+    "status": "Active: selected public version-filtered provider observations. Raw snapshot CC0; full archive not imported.",
     "scope": "CPU/GPU rendering",
     "licenseUrl": "https://opendata.blender.org/download/",
-    "queryUrl": "https://opendata.blender.org/benchmarks/query/?blender_version=4.3.0&group_by=device_name"
+    "queryUrl": "https://opendata.blender.org/benchmarks/query/?blender_version=4.3.0&group_by=device_name",
+    "links": [
+      {
+        "label": "Browse benchmarks",
+        "url": "https://opendata.blender.org/benchmarks/query/"
+      },
+      {
+        "label": "CC0 archive",
+        "url": "https://opendata.blender.org/download/"
+      }
+    ]
   },
   {
     "name": "MLCommons",
     "url": "https://mlcommons.org/benchmarks/",
     "status": "Candidate — dataset-specific license review",
-    "scope": "AI training and inference"
+    "scope": "AI training and inference",
+    "links": [
+      {
+        "label": "Inference datacenter",
+        "url": "https://mlcommons.org/benchmarks/inference-datacenter/"
+      },
+      {
+        "label": "Inference edge",
+        "url": "https://mlcommons.org/benchmarks/inference-edge/"
+      }
+    ]
   },
   {
     "name": "OpenBenchmarking",
@@ -22,8 +42,28 @@
   {
     "name": "Geekbench Browser",
     "url": "https://browser.geekbench.com/",
-    "status": "Reference only pending permission",
-    "scope": "CPU and compute"
+    "status": "Official API documented; account API key and redistribution permission required. External charts linked; no Geekbench scores republished.",
+    "scope": "CPU and compute",
+    "apiUrl": "https://www.geekbench.com/api/api.html",
+    "licenseUrl": "https://www.primatelabs.com/legal/terms-of-use.html",
+    "links": [
+      {
+        "label": "Processor charts",
+        "url": "https://browser.geekbench.com/processor-benchmarks/"
+      },
+      {
+        "label": "Mac charts",
+        "url": "https://browser.geekbench.com/mac-benchmarks/"
+      },
+      {
+        "label": "API documentation",
+        "url": "https://www.geekbench.com/api/api.html"
+      },
+      {
+        "label": "Terms of use",
+        "url": "https://www.primatelabs.com/legal/terms-of-use.html"
+      }
+    ]
   },
   {
     "name": "llama.cpp",
@@ -36,5 +76,58 @@
     "url": "https://bpetrynski.github.io/apple-m-chips-benchmarks/",
     "status": "Inspiration only",
     "scope": "Generation visualization"
+  },
+  {
+    "name": "Open GPU Benchmarks",
+    "url": "https://opengpubenchmarks.com/",
+    "status": "Limited pilot: 2 official table observations from release 1.20.0.0. Independent community source; exact test benches separated. No dashboard scaffold data.",
+    "scope": "Gaming FPS / 1% lows",
+    "licenseUrl": "https://opengpubenchmarks.com/license/",
+    "links": [
+      {
+        "label": "Published benchmark tables",
+        "url": "https://opengpubenchmarks.com/benchmarks/"
+      },
+      {
+        "label": "CC BY 4.0 data license",
+        "url": "https://opengpubenchmarks.com/license/"
+      }
+    ]
+  },
+  {
+    "name": "Cinebench (Maxon)",
+    "url": "https://www.maxon.net/en/cinebench",
+    "status": "Reference only — no redistribution rights verified",
+    "scope": "CPU/GPU rendering"
+  },
+  {
+    "name": "PassMark",
+    "url": "https://www.cpubenchmark.net/",
+    "status": "Reference only — data API/redistribution terms pending review",
+    "scope": "CPU/GPU synthetic performance"
+  },
+  {
+    "name": "Notebookcheck",
+    "url": "https://www.notebookcheck.net/",
+    "status": "Reference only — no redistribution rights verified",
+    "scope": "Laptop and mobile hardware"
+  },
+  {
+    "name": "CPU-Monkey",
+    "url": "https://www.cpu-monkey.com/",
+    "status": "Reference only — no redistribution rights verified",
+    "scope": "CPU benchmark lookup"
+  },
+  {
+    "name": "SPEC",
+    "url": "https://www.spec.org/results.html",
+    "status": "Reference only — result publication rules and data rights pending review",
+    "scope": "Workstation/server benchmarks"
+  },
+  {
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/",
+    "status": "Reference only — data rights pending review",
+    "scope": "GPU/CPU specifications and independent reviews"
   }
 ]

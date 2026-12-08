@@ -12,11 +12,11 @@ export function chartDatasets(records,references){
   // Public reference observations never enter strict cohorts.
   const referenceGroups=new Map();
   for(const r of references.filter(r=>r.status==='reference-only'&&Number.isFinite(r.score)&&r.score>0)){
-    const key=JSON.stringify([r.suite,r.version,r.workload,r.unit,r.aggregation,r.backend,r.os]);
+    const key=r.datasetId?'dataset:'+r.datasetId:JSON.stringify([r.suite,r.version,r.workload,r.unit,r.aggregation,r.backend,r.os]);
     if(!referenceGroups.has(key))referenceGroups.set(key,[]);
     referenceGroups.get(key).push(r);
   }
-  for(const [key,rows] of referenceGroups){const r=rows[0];result.push({id:'reference:'+key,label:r.suite+' '+r.version+' · public reference',reference:true,unit:r.unit,higherIsBetter:true,rows});}
+  for(const [key,rows] of referenceGroups){const r=rows[0];result.push({id:'reference:'+key,label:r.datasetLabel||r.suite+' '+r.version+' · public reference',provider:r.provider||'Blender Open Data',note:r.note||'Public medians · mixed or unknown system conditions · not a controlled ranking.',reference:true,unit:r.unit,higherIsBetter:r.higherIsBetter??true,rows});}
   const keys=[...new Set(records.filter(r=>r.status==='measured').map(cohortKey))];
   for(const key of keys){const rows=rank(records,key);if(!rows.length)continue;const r=rows[0];result.push({id:'strict:'+key,label:[r.suite+' '+r.version,r.workload,r.backend,r.configurationKey].join(' · '),reference:false,unit:r.unit,higherIsBetter:r.higherIsBetter,rows});}
   return result;
