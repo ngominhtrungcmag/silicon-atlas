@@ -2,8 +2,10 @@
   {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/download/",
-    "status": "Candidate — CC0 terms to confirm at ingestion",
-    "scope": "CPU/GPU rendering"
+    "status": "Raw archive CC0 (publisher download page); public query reference imported; full snapshot not downloaded",
+    "scope": "CPU/GPU rendering",
+    "licenseUrl": "https://opendata.blender.org/download/",
+    "queryUrl": "https://opendata.blender.org/benchmarks/query/?blender_version=4.3.0&group_by=device_name"
   },
   {
     "name": "MLCommons",

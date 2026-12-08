@@ -7,3 +7,7 @@
 - v0.5: Versioned API, read-only MCP, DuckDB/Parquet, community data releases.
 
 Acceptance: no fabricated scores, clear missing-data states, exact source and license traceability, reproducible import, mobile accessibility and deterministic validation.
+
+## v0.2 progress
+
+Catalog expanded; selected vendor specifications, share links, public Blender reference observations and guarded import tooling added. Remaining: verify all SKU metadata, download and validate full raw Blender snapshot, publish exact-cohort medians with sample distributions, add cross-vendor results and verify browser rendering.

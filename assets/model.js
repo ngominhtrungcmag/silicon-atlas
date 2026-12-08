@@ -2,3 +2,7 @@ export function filterChips(chips,{query='',vendor='',category=''}={}){return ch
 export function cohortKey(r){return JSON.stringify([r.suite,r.version,r.workload,r.unit,r.backend,r.aggregation,r.higherIsBetter,r.configurationKey]);}
 export function rank(records,key){return records.filter(r=>cohortKey(r)===key&&r.status==='measured'&&Number.isFinite(r.score)&&r.score>0).sort((a,b)=>a.higherIsBetter?b.score-a.score:a.score-b.score);}
 export function csv(chips){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';return ['id,name,vendor,family,category,year,source',...chips.map(c=>[c.id,c.name,c.vendor,c.family,c.category,c.year,c.source].map(q).join(','))].join('\n');}
+
+export function parseSelection(search,chips){const valid=new Set(chips.map(c=>c.id));return [...new Set((new URLSearchParams(search).get('compare')||'').split(',').filter(id=>valid.has(id)))].slice(0,4);}
+export function shareURL(href,ids){const url=new URL(href);if(ids.length)url.searchParams.set('compare',ids.join(','));else url.searchParams.delete('compare');return url.toString();}
+export function evolutionPoints(records,chips){const index=new Map(chips.map(c=>[c.id,c]));return records.filter(r=>index.has(r.chipId)&&Number.isFinite(r.score)&&r.score>0).map(r=>({...r,year:index.get(r.chipId).year,name:index.get(r.chipId).name,vendor:index.get(r.chipId).vendor,family:index.get(r.chipId).family})).sort((a,b)=>a.year-b.year||a.name.localeCompare(b.name));}

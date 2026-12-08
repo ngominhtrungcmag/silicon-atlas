@@ -21,11 +21,11 @@ npm start
 
 Open http://localhost:8080. For GitHub Pages choose Settings → Pages → Deploy from a branch → main / (root). Deployment is not enabled by this commit.
 
-## Current scope (v0.1)
+## Current scope (v0.2)
 
 - Responsive catalog, filters, comparison of up to four chips, release timeline, CSV export and light/dark themes.
-- 13 provisional catalog entries across Apple, Intel, AMD, NVIDIA and Qualcomm. Exact product references and release dates require review.
-- Benchmark visualization infrastructure; no benchmark records are published yet. No synthetic scores in production data.
+- 92 provisional catalog entries across Apple, Intel, AMD, NVIDIA and Qualcomm. Six entries have selected specification fields reviewed against vendor documentation; other metadata needs review.
+- Shareable comparison URLs, chronological performance bars, and 10 observed Blender 4.3.0 provider medians in a separate reference dataset. Mixed/unknown test conditions are not admitted to the strict benchmark dataset. No synthetic scores in production data. See [import instructions](collectors/blender/README.md).
 - [Sources](data/sources.json), [methodology](docs/METHODOLOGY.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [credits](CREDITS.md).
 
 ## Licensing
