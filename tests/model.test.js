@@ -11,6 +11,46 @@ test('reference rows are not strict rankings',()=>{const refs=JSON.parse(readFil
 
 import {chartDatasets,visibleChips,generationGroups,niceAxis,readChartState,chartURL} from '../assets/model.js';
 test('chart datasets isolate reference and strict data',()=>{const refs=JSON.parse(readFileSync(new URL('../data/blender-reference.json',import.meta.url)));const sample={...refs[0],status:'measured',backend:'CUDA',configurationKey:'fixed',higherIsBetter:true};const d=chartDatasets([sample],refs);assert.equal(d.length,2);assert.equal(d[0].reference,true);assert.equal(d[0].rows.length,refs.length);assert.equal(d[1].reference,false);assert.equal(d[1].rows.length,1);assert.notEqual(d[0].id,d[1].id);});
+
+import {datasetGroup,bestDatasetForChips} from '../assets/model.js';
+test('dataset groups distinguish rendering, CPU and accelerator workloads',()=>{
+  const cases=[
+    ['reference:dataset:blender-5.3-gpu',[],'GPU'],
+    ['blender-5.3-cpu',[],'CPU'],
+    ['blender-4.3-apple-cpu',[],'CPU'],
+    ['blender-4.0-intel',[],'CPU'],
+    ['blender-5.3-intel-arc',[],'GPU'],
+    ['blender-single-submission',[{backend:'CPU'}],'CPU'],
+    ['blender-single-submission',[{backend:'CUDA'}],'GPU'],
+    ['mlperf-inf-6.1-server-2xcpu',[],'CPU'],
+    ['mlperf-inf-6.1-offline-8x',[],'Accelerator'],
+    ['mlperf-inf-6.1-gpu',[],'Accelerator'],
+    ['mlperf-inference-accelerator',[],'Accelerator'],
+    ['submission',[{suite:'MLPerf Inference',acceleratorCount:8}],'Accelerator'],
+    ['mixed',[{category:'Accelerator'},{category:'GPU'}],'GPU'],
+  ];
+  for(const [id,rows,group] of cases)assert.equal(datasetGroup({id,rows}),group,id);
+  const [dataset]=chartDatasets([],['a','b','c'].map(chipId=>({chipId,status:'reference-only',score:1})),[
+    {id:'a',category:'Accelerator'},{id:'b',category:'Accelerator'},{id:'c',category:'GPU'},
+  ]);
+  assert.equal(datasetGroup(dataset),'Accelerator');
+});
+test('dataset selection ranks coverage, preferred group and default datasets in order',()=>{
+  const dataset=(id,...ids)=>({id,rows:ids.map(chipId=>({chipId}))});
+  const gpu=dataset('reference:dataset:blender-5.3-gpu','a');
+  const cpu=dataset('reference:dataset:blender-5.3-cpu','a');
+  const mlperf=dataset('reference:dataset:mlperf-inf-6.1-server-8x','a');
+  const other=dataset('blender-4.3-cpu','a','unmatched');
+  const more=dataset('other-gpu','a','b');
+  const list=[{id:'a'},{id:'b'}];
+  assert.equal(bestDatasetForChips([cpu,more],list,'CPU'),more);
+  assert.equal(bestDatasetForChips([gpu,mlperf,other],list,'CPU'),other);
+  assert.equal(bestDatasetForChips([other,gpu,cpu],list,'CPU'),cpu);
+  assert.equal(bestDatasetForChips([other,mlperf],list),mlperf);
+  assert.equal(bestDatasetForChips([other,more],[{id:'a'}]),other);
+  assert.equal(bestDatasetForChips([gpu],[{id:'missing'}]),null);
+});
+
 test('generation groups retain every chip exactly once',()=>{const all=generationGroups(chips).flatMap(g=>g.chips.map(c=>c.id));assert.deepEqual([...all].sort(),chips.map(c=>c.id).sort());assert.ok(generationGroups(visibleChips(chips,{vendor:'Apple',family:'M-series'})).every(g=>g.vendor==='Apple'));});
 test('score axis starts at zero and contains every value',()=>{for(const values of [[14898,6068],[.12,.01],[100],[]]){const a=niceAxis(values);assert.equal(a.ticks[0],0);assert.ok(a.max>=Math.max(0,...values));assert.ok(a.ticks.length>=2);assert.ok(a.ticks.every((v,i)=>!i||v>a.ticks[i-1]));}});
 test('chart and comparison state round trips safely',()=>{const d=chartDatasets([],JSON.parse(readFileSync(new URL('../data/blender-reference.json',import.meta.url))));const s={vendor:'NVIDIA',family:'GeForce',category:'GPU',query:'RTX',mode:'catalog',dataset:d[0].id};const u=new URL(chartURL('https://example.test/atlas/#compare',s,['nvidia-4090']));assert.deepEqual(readChartState(u.search,chips,d),s);assert.deepEqual(parseSelection(u.search,chips),['nvidia-4090']);assert.equal(u.hash,'#compare');assert.equal(readChartState('?vendor=invalid&dataset=invalid',chips,d).vendor,'');});

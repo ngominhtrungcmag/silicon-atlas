@@ -7,10 +7,10 @@ const read=name=>JSON.parse(readFileSync(new URL('../data/'+name,import.meta.url
 const chips=read('chips.json'),refs=read('additional-references.json'),old=read('blender-reference.json');
 const chipIds=new Set(chips.map(c=>c.id));
 const datasets=chartDatasets([], [...old,...refs]);
-const licenses={'Blender Open Data':'CC0-1.0','Open GPU Benchmarks':'CC-BY-4.0'};
+const licenses={'Blender Open Data':'CC0-1.0','Open GPU Benchmarks':'CC-BY-4.0','MLCommons':'Apache-2.0'};
 
 test('catalog IDs, years and sources are valid',()=>{
-  assert.equal(chips.length,113);
+  assert.equal(chips.length,123);
   assert.equal(chipIds.size,chips.length);
   for(const c of chips){
     assert.ok(c.id);
@@ -20,7 +20,7 @@ test('catalog IDs, years and sources are valid',()=>{
 });
 
 test('new observations have source, explicit cohort and reviewed license',()=>{
-  assert.equal(refs.length,229);
+  assert.equal(refs.length,259);
   const seen=new Set();
   for(const r of refs){
     for(const k of ['datasetId','datasetLabel','provider','chipId','deviceName','suite','version','workload','unit','aggregation','backend','os','sourceUrl','observedAt','license','licenseUrl','note'])assert.ok(r[k],k);
@@ -51,6 +51,64 @@ test('dataset definition cannot mix providers, versions, units or workload',()=>
   const rtx5080=gaming.find(d=>d.rows[0].chipId==='nvidia-5080').rows[0];
   assert.match(rtx5080.workload,/FSR 2\.1 Quality/);
   assert.equal(rtx5080.score,184.03);
+});
+
+test('MLPerf publishes separate Offline accelerator and CPU-only system cohorts',()=>{
+  const mlperf=datasets.filter(d=>d.provider==='MLCommons');
+  assert.equal(mlperf.length,26);
+  assert.equal(mlperf.flatMap(d=>d.rows).length,30);
+  const categories=new Map(chips.map(c=>[c.id,c.category]));
+  const acceleratorIds=new Set(),cpuIds=new Set(),legacyIds=new Set();
+  for(const d of mlperf){
+    const rows=d.rows;
+    const cpu=rows[0].datasetId.includes('-2xcpu-');
+    for(const r of rows){
+      assert.equal(r.suite,'MLPerf Inference');
+      assert.ok(cpu?r.version==='6.1':['5.1','6.1'].includes(r.version));
+      assert.match(r.workload,/Offline$/);
+      assert.equal(categories.get(r.chipId),cpu?'CPU':'Accelerator');
+      assert.ok(r.datasetId.startsWith('mlperf-inf-'+r.version+(cpu?'-2xcpu-':'-8x-')));
+      assert.match(r.configurationKey,/^closed\|available\|datacenter\|offline\|/);
+      assert.match(r.configurationKey,cpu?/\|accelerators=0\|.*\|host-processors-per-node=2\|/:/\|accelerators=8\|/);
+      assert.ok(r.deviceName.startsWith(cpu?'2x ':'8x '));
+      assert.equal(r.sampleCount,1);
+      assert.equal(r.observedAt,'2026-12-08');
+      assert.equal(r.higherIsBetter,true);
+      assert.match(r.note,/system-level/i);
+      const release='https://github.com/mlcommons/inference_results_v'+r.version;
+      const source=new URL(r.sourceUrl);
+      const summary=r.version==='6.1'?'summary.json':'summary_results.json';
+      const whisper=r.workload==='Whisper Offline';
+      assert.equal(r.sourceUrl.split('/blob/')[0],release);
+      if(r.version==='6.1'&&!whisper){
+        assert.match(source.pathname,/\/blob\/[a-f0-9]{40}\/summary\.json$/);
+        assert.match(source.hash,/^#L\d+$/);
+      }else{
+        assert.match(source.pathname,/\/blob\/[a-f0-9]{40}\/closed\/.+\/performance\/run_1\/mlperf_log_summary\.txt$/);
+      }
+      if(whisper){
+        assert.equal(r.unit,'Tokens/s');
+        assert.match(r.note,/summary\.json labels this value Samples\/s/);
+      }
+      assert.equal(r.sourceAccess,'official GitHub '+summary+' (Apache-2.0)');
+      assert.equal(r.licenseUrl,release+'/blob/main/LICENSE.md');
+      (cpu?cpuIds:r.version==='6.1'?acceleratorIds:legacyIds).add(r.chipId);
+    }
+  }
+  assert.deepEqual([...acceleratorIds].sort(),[
+    'amd-mi300x','amd-mi350x','amd-mi355x','nvidia-b200','nvidia-b300',
+    'nvidia-gb200','nvidia-gb300','nvidia-rtxpro6000-blackwell-server'
+  ]);
+  assert.deepEqual([...cpuIds].sort(),['intel-xeon-6787p','intel-xeon-6788p','intel-xeon-6972p','intel-xeon-6980p']);
+  assert.deepEqual([...legacyIds].sort(),['amd-mi300x','amd-mi325x','nvidia-b200','nvidia-h100','nvidia-h200']);
+  const llama=datasets.find(d=>d.id==='reference:dataset:mlperf-inf-6.1-8x-llama2-70b-offline');
+  assert.deepEqual(llama.rows.map(r=>[r.chipId,r.score]),[
+    ['nvidia-b300',113101],['nvidia-rtxpro6000-blackwell-server',29796.7]
+  ]);
+  for(const suffix of ['llama31-8b','whisper']){
+    const cohort=mlperf.find(d=>d.id==='reference:dataset:mlperf-inf-6.1-2xcpu-'+suffix+'-offline');
+    assert.deepEqual(cohort.rows.map(r=>r.chipId).sort(),['intel-xeon-6787p','intel-xeon-6980p']);
+  }
 });
 
 test('refresh keeps the default GPU reference, backend filters and single submissions distinct',()=>{

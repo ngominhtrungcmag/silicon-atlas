@@ -36,8 +36,9 @@
   {
     "name": "MLCommons",
     "url": "https://mlcommons.org/benchmarks/",
-    "status": "Current public results reviewed: Endpoints v1.0 (2026-12-02), Training v6.1 (2026-11-16). System-level results; no scores imported pending rights and schema review.",
-    "scope": "AI training and inference",
+    "status": "Active: 30 Apache-2.0 system-level Offline observations across 26 Closed division datacenter cohorts. Inference v6.1 contributes 25 observations and v5.1 contributes five separate observations.",
+    "scope": "Datacenter AI inference on eight-accelerator and dual-socket CPU-only systems",
+    "licenseUrl": "https://github.com/mlcommons/inference_results_v6.1/blob/main/LICENSE.md",
     "links": [
       {
         "label": "Latest results (official)",
@@ -48,8 +49,20 @@
         "url": "https://mlcommons.org/benchmarks/inference-datacenter/"
       },
       {
-        "label": "Inference edge",
-        "url": "https://mlcommons.org/benchmarks/inference-edge/"
+        "label": "Inference v6.1 summary.json",
+        "url": "https://github.com/mlcommons/inference_results_v6.1/blob/10ecdffda3bb94d71f0203a6ca8e20c17943f27c/summary.json"
+      },
+      {
+        "label": "Inference v6.1 Apache-2.0 license",
+        "url": "https://github.com/mlcommons/inference_results_v6.1/blob/main/LICENSE.md"
+      },
+      {
+        "label": "Inference v5.1 summary_results.json",
+        "url": "https://raw.githubusercontent.com/mlcommons/inference_results_v5.1/029742c79b1ec561e2f5a25d7daa585d2beebde1/summary_results.json"
+      },
+      {
+        "label": "Inference v5.1 Apache-2.0 license",
+        "url": "https://github.com/mlcommons/inference_results_v5.1/blob/main/LICENSE.md"
       }
     ]
   },

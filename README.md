@@ -24,8 +24,8 @@ Open http://localhost:8080. For GitHub Pages choose Settings → Pages → Deplo
 ## Current scope (v0.2.5)
 
 - Chart-first, generation matrix with original square chip tiles at left and aligned color-coded benchmark dots/range at right, vendor tabs, family/category/search filters, zero-based score axis, catalog mode, dynamic observations, full data table, comparison of up to four chips, CSV export and automatic/light/dark themes. Chart and comparison links retain filters and selections. No benchmark is invented for missing hardware.
-- 113 catalog entries (mixed provisional and vendor-reviewed metadata) across Apple, Intel, AMD, NVIDIA and Qualcomm. Selected specification fields have vendor documentation; other metadata still needs review.
-- Shareable comparison URLs, chronological performance bars, and 239 public reference observations across Blender and Open GPU Benchmarks, grouped by dataset, version and configuration. Mixed/unknown test conditions are not admitted to the strict benchmark dataset. No synthetic scores in production data. See [import instructions](collectors/blender/README.md).
+- 123 catalog entries across Apple, Intel, AMD, NVIDIA and Qualcomm. The catalog includes provisional metadata and specifications reviewed against vendor documentation.
+- Shareable comparison URLs, chronological performance bars, and 269 public reference observations across 52 Blender, Open GPU Benchmarks and MLPerf Inference datasets. Datasets keep versions and configurations separate. See [Blender import instructions](collectors/blender/README.md).
 - [Sources](data/sources.json), [methodology](docs/METHODOLOGY.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [credits](CREDITS.md).
 
 ## Licensing
@@ -40,8 +40,8 @@ See [UI design notes](docs/UI-DESIGN.md) for the chart layout, independent desig
 
 ## Benchmark providers
 
-See [data source review](docs/DATA-SOURCES.md). Geekbench's official API has a private-staging CLI, pending account credentials and permission to redistribute; no Geekbench scores are published. Open GPU Benchmarks is a limited pilot, not a substitute for established CPU benchmarks.
+MLPerf Inference contributes 30 closed-division datacenter observations across 26 datasets for eight-accelerator and dual-socket CPU-only systems. Each score measures the complete submitted system. Geekbench's official API has a private-staging CLI, pending account credentials and permission to redistribute. [Data source review](docs/DATA-SOURCES.md)
 
 ## December 2026 data refresh
 
-The default chart shows 56 Blender 5.3.0 GPU observations. The live query returned no rows for Blender 5.3.1, published on 2026-12-08, or the 5.4.0 alpha. The catalog has 239 public reference observations across 26 datasets covering 86 chip IDs. These include 229 additional reference observations and the original 10 Blender rows. On 2026-12-08 we checked live Blender queries and Open GPU Benchmarks release 1.20.0.0, which supplied seven official Cyberpunk 2077 observations. New catalog entries are linked to vendor pages. [Refresh provenance](docs/DATA-SOURCES.md#2026-12-08-refresh-v025)
+The default chart shows 56 Blender 5.3.0 GPU observations. The live query returned no rows for Blender 5.3.1, published on 2026-12-08, or the 5.4.0 alpha. The 269 public reference observations cover 100 chip IDs and include 259 additional reference observations and the original 10 Blender rows. On 2026-12-08 we checked live Blender queries, seven official Cyberpunk 2077 observations from Open GPU Benchmarks release 1.20.0.0, and the MLPerf Inference v6.1 and v5.1 submissions. New catalog entries link to vendor pages. [Refresh provenance](docs/DATA-SOURCES.md#2026-12-08-refresh-v025)

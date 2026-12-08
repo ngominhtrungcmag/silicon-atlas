@@ -1571,5 +1571,203 @@
       "defaultTdpW": 110
     },
     "yearBasis": "Valve scheduled reservation invitations for June 2026"
+  },
+  {
+    "id": "amd-mi350x",
+    "name": "Instinct MI350X",
+    "vendor": "AMD",
+    "family": "Instinct",
+    "category": "Accelerator",
+    "year": 2025,
+    "generation": "CDNA 4",
+    "segment": "Datacenter",
+    "source": "https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "vramGB": 288,
+      "memoryType": "HBM3e",
+      "memoryBandwidthGBs": 8000
+    },
+    "yearBasis": "AMD MI350 Series launch in June 2025"
+  },
+  {
+    "id": "amd-mi355x",
+    "name": "Instinct MI355X",
+    "vendor": "AMD",
+    "family": "Instinct",
+    "category": "Accelerator",
+    "year": 2025,
+    "generation": "CDNA 4",
+    "segment": "Datacenter",
+    "source": "https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "vramGB": 288,
+      "memoryType": "HBM3e",
+      "memoryBandwidthGBs": 8000
+    },
+    "yearBasis": "AMD MI350 Series launch in June 2025"
+  },
+  {
+    "id": "nvidia-b300",
+    "name": "B300",
+    "vendor": "NVIDIA",
+    "family": "Datacenter / Professional",
+    "category": "Accelerator",
+    "year": 2025,
+    "generation": "Blackwell Ultra",
+    "segment": "Datacenter",
+    "source": "https://www.nvidia.com/en-us/data-center/hgx/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.nvidia.com/en-us/data-center/hgx/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "nvLinkGeneration": 5
+    },
+    "yearBasis": "NVIDIA Blackwell Ultra platform launch in 2025"
+  },
+  {
+    "id": "nvidia-gb200",
+    "name": "GB200",
+    "vendor": "NVIDIA",
+    "family": "Datacenter / Professional",
+    "category": "Accelerator",
+    "year": 2024,
+    "generation": "Blackwell",
+    "segment": "Datacenter",
+    "source": "https://www.nvidia.com/en-us/data-center/gb200-nvl72/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.nvidia.com/en-us/data-center/gb200-nvl72/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "memoryType": "HBM3e"
+    },
+    "yearBasis": "NVIDIA GB200 platform introduction in 2024"
+  },
+  {
+    "id": "nvidia-gb300",
+    "name": "GB300",
+    "vendor": "NVIDIA",
+    "family": "Datacenter / Professional",
+    "category": "Accelerator",
+    "year": 2025,
+    "generation": "Blackwell Ultra",
+    "segment": "Datacenter",
+    "source": "https://www.nvidia.com/en-us/data-center/gb300-nvl72/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.nvidia.com/en-us/data-center/gb300-nvl72/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "memoryType": "HBM3e"
+    },
+    "yearBasis": "NVIDIA Blackwell Ultra platform launch in 2025"
+  },
+  {
+    "id": "nvidia-rtxpro6000-blackwell-server",
+    "name": "RTX PRO 6000 Blackwell Server Edition",
+    "vendor": "NVIDIA",
+    "family": "RTX PRO",
+    "category": "Accelerator",
+    "year": 2025,
+    "generation": "Blackwell",
+    "segment": "Datacenter",
+    "source": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "vramGB": 96,
+      "memoryType": "GDDR7",
+      "maxPowerW": 600
+    },
+    "yearBasis": "NVIDIA RTX PRO Blackwell generation introduction in 2025"
+  },
+  {
+    "id": "intel-xeon-6787p",
+    "name": "Xeon 6787P",
+    "vendor": "Intel",
+    "family": "Xeon",
+    "category": "CPU",
+    "year": 2025,
+    "generation": "Xeon 6 (Granite Rapids)",
+    "segment": "Datacenter",
+    "source": "https://www.intel.com/content/www/us/en/products/sku/241844/intel-xeon-6787p-processor-336m-cache-2-00-ghz/specifications.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.intel.com/content/www/us/en/products/sku/241844/intel-xeon-6787p-processor-336m-cache-2-00-ghz/specifications.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 86,
+      "threads": 172,
+      "defaultTdpW": 350,
+      "boostClockGHz": 3.8
+    },
+    "yearBasis": "Intel ARK Q1 2025 launch"
+  },
+  {
+    "id": "intel-xeon-6788p",
+    "name": "Xeon 6788P",
+    "vendor": "Intel",
+    "family": "Xeon",
+    "category": "CPU",
+    "year": 2025,
+    "generation": "Xeon 6 (Granite Rapids)",
+    "segment": "Datacenter",
+    "source": "https://www.intel.com/content/www/us/en/products/sku/241837/intel-xeon-6788p-processor-336m-cache-2-00-ghz/specifications.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.intel.com/content/www/us/en/products/sku/241837/intel-xeon-6788p-processor-336m-cache-2-00-ghz/specifications.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 86,
+      "threads": 172,
+      "defaultTdpW": 350,
+      "boostClockGHz": 3.8
+    },
+    "yearBasis": "Intel ARK Q1 2025 launch"
+  },
+  {
+    "id": "intel-xeon-6972p",
+    "name": "Xeon 6972P",
+    "vendor": "Intel",
+    "family": "Xeon",
+    "category": "CPU",
+    "year": 2024,
+    "generation": "Xeon 6 (Granite Rapids)",
+    "segment": "Datacenter",
+    "source": "https://www.intel.com/content/www/us/en/products/sku/240785/intel-xeon-6972p-processor-480m-cache-2-40-ghz/specifications.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.intel.com/content/www/us/en/products/sku/240785/intel-xeon-6972p-processor-480m-cache-2-40-ghz/specifications.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 96,
+      "threads": 192,
+      "defaultTdpW": 500,
+      "boostClockGHz": 3.9
+    },
+    "yearBasis": "Intel ARK Q3 2024 launch"
+  },
+  {
+    "id": "intel-xeon-6980p",
+    "name": "Xeon 6980P",
+    "vendor": "Intel",
+    "family": "Xeon",
+    "category": "CPU",
+    "year": 2024,
+    "generation": "Xeon 6 (Granite Rapids)",
+    "segment": "Datacenter",
+    "source": "https://www.intel.com/content/www/us/en/products/sku/240777/intel-xeon-6980p-processor-504m-cache-2-00-ghz/specifications.html",
+    "verification": "vendor-reference-reviewed",
+    "specSource": "https://www.intel.com/content/www/us/en/products/sku/240777/intel-xeon-6980p-processor-504m-cache-2-00-ghz/specifications.html",
+    "specReviewedAt": "2026-12-08",
+    "specifications": {
+      "cpuCores": 128,
+      "threads": 256,
+      "defaultTdpW": 500,
+      "boostClockGHz": 3.9
+    },
+    "yearBasis": "Intel ARK Q3 2024 launch"
   }
 ]

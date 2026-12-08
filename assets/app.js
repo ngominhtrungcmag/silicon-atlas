@@ -1,4 +1,4 @@
-import {csv,parseSelection,visibleChips,niceAxis,chartDatasets,readChartState,chartURL,displayTier,chartGroups,pointLanes,tileLabels} from './model.js';
+import {csv,parseSelection,visibleChips,niceAxis,chartDatasets,datasetGroup,bestDatasetForChips,readChartState,chartURL,displayTier,chartGroups,pointLanes,tileLabels} from './model.js';
 const $=id=>document.getElementById(id);
 const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=String(value);if(cls)node.className=cls;return node;};
 const link=(url,label)=>{
@@ -26,7 +26,9 @@ $('theme').onclick=()=>applyTheme({auto:'light',light:'dark',dark:'auto'}[stateT
 try{
   const [chips,records,originalReferences,additionalReferences,sources]=await Promise.all(['chips.json','benchmarks.json','blender-reference.json','additional-references.json','sources.json'].map(load));
   const references=[...originalReferences,...additionalReferences];
-  const datasets=chartDatasets(records,references);
+  const datasets=chartDatasets(records,references,chips);
+  const datasetGroups=new Map(datasets.map(d=>[d.id,datasetGroup(d)]));
+  const groupLabels={GPU:'GPU Rendering & Gaming',CPU:'CPU Rendering & Inference',Accelerator:'AI Accelerators (System-level)'};
   const state=readChartState(location.search,chips,datasets);
   const selected=new Set(parseSelection(location.search,chips));
   const byId=new Map(chips.map(c=>[c.id,c]));
@@ -40,21 +42,45 @@ try{
   const setOptions=(node,values,all)=>{node.replaceChildren();if(all){const o=el('option',all);o.value='';node.append(o);}for(const [value,label] of values){const o=el('option',label);o.value=value;node.append(o);}};
   function familyOptions(){const names=[...new Set(chips.filter(c=>!state.vendor||c.vendor===state.vendor).map(c=>c.family))].sort();if(!names.includes(state.family))state.family='';setOptions($('family'),names.map(n=>[n,n]),'All families');$('family').value=state.family;}
   for(const vendor of ['',...vendors]){const b=el('button');b.type='button';b.dataset.vendor=vendor;if(vendor)b.append(dot(vendor));b.append(document.createTextNode(vendor||'All chips'));b.onclick=()=>{state.vendor=vendor;familyOptions();sync();render();};$('vendor-tabs').append(b);}
-  familyOptions();setOptions($('category'),[...new Set(chips.map(c=>c.category))].sort().map(n=>[n,n]),'All categories');$('category').value=state.category;
+  familyOptions();setOptions($('category'),[...new Set(chips.map(c=>c.category))].sort().map(n=>[n,n]),'All categories');
   function datasetOptions(list){
     const ids=new Set(list.map(c=>c.id));
+    const options={GPU:[],CPU:[],Accelerator:[]};
     let best, bestCount=0;
-    const options=datasets.map(d=>{
+    for(const d of datasets){
       const count=d.rows.filter(r=>ids.has(r.chipId)).length;
       if(d.id!==state.dataset&&count>bestCount){best=d;bestCount=count;}
-      return [d.id,`${d.label} (${count} results)`];
-    });
-    setOptions($('metric'),options,datasets.length?null:'No approved data');
-    $('metric').value=state.dataset;$('metric').disabled=!datasets.length;
+      options[datasetGroups.get(d.id)].push([d.id,`${d.label} (${count} results)`]);
+    }
+    const metric=$('metric');
+    setOptions(metric,[],datasets.length?null:'No approved data');
+    if(datasets.length){
+      for(const [group,label] of Object.entries(groupLabels)){
+        const section=el('optgroup');section.label=label;
+        setOptions(section,options[group]);metric.append(section);
+      }
+    }
+    metric.value=state.dataset;metric.disabled=!datasets.length;
     return best;
   }
   $('search').value=state.query;
-  for(const id of ['family','category','metric','search'])$(id).addEventListener(id==='search'?'input':'change',()=>{state[({metric:'dataset',search:'query'})[id]||id]=$(id).value;sync();render();});
+  for(const id of ['family','category','metric','search'])$(id).addEventListener(id==='search'?'input':'change',()=>{
+    state[({metric:'dataset',search:'query'})[id]||id]=$(id).value;
+    if(id==='category'&&state.category){
+      const list=filtered(),obs=observations();
+      if(!list.some(c=>obs.has(c.id)))state.dataset=bestDatasetForChips(datasets,list,state.category)?.id??state.dataset;
+    }
+    sync();render();
+  });
+  const workloadButtons=$('workload-tabs').children;
+  for(const b of workloadButtons){
+    b.disabled=!datasets.length;
+    b.onclick=()=>{
+      state.mode='benchmark';state.category=b.dataset.workload;
+      state.dataset=bestDatasetForChips(datasets,filtered(),state.category)?.id??state.dataset;
+      sync();render();
+    };
+  }
   for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{state.mode=b.dataset.mode;sync();render();};
   async function share(targetId){
     const status=$(targetId),url=chartURL(location.href,state,[...selected]);
@@ -225,6 +251,9 @@ try{
   function render(){
     for(const b of $('vendor-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.vendor===state.vendor));
     for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode));
+    const workload=state.category||datasetGroups.get(state.dataset);
+    for(const b of workloadButtons)b.setAttribute('aria-pressed',String(state.mode==='benchmark'&&b.dataset.workload===workload));
+    $('category').value=state.category;
     const list=filtered(),obs=observations(),bestDataset=datasetOptions(list);renderChart(list,obs,bestDataset);renderCompare(obs);renderTable(list,obs);
   }
   render();

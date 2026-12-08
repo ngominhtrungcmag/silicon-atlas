@@ -7,19 +7,46 @@ export function parseSelection(search,chips){const valid=new Set(chips.map(c=>c.
 export function shareURL(href,ids){const url=new URL(href);if(ids.length)url.searchParams.set('compare',ids.join(','));else url.searchParams.delete('compare');return url.toString();}
 export function evolutionPoints(records,chips){const index=new Map(chips.map(c=>[c.id,c]));return records.filter(r=>index.has(r.chipId)&&Number.isFinite(r.score)&&r.score>0).map(r=>({...r,year:index.get(r.chipId).year,name:index.get(r.chipId).name,vendor:index.get(r.chipId).vendor,family:index.get(r.chipId).family})).sort((a,b)=>a.year-b.year||a.name.localeCompare(b.name));}
 
-export function chartDatasets(records,references){
+export function chartDatasets(records,references,chips=[]){
   const result=[];
+  const categories=new Map(chips.map(c=>[c.id,c.category]));
+  const withCategory=row=>categories.has(row.chipId)?{...row,category:categories.get(row.chipId)}:row;
   // Public reference observations never enter strict cohorts.
   const referenceGroups=new Map();
   for(const r of references.filter(r=>r.status==='reference-only'&&Number.isFinite(r.score)&&r.score>0)){
     const key=r.datasetId?'dataset:'+r.datasetId:JSON.stringify([r.suite,r.version,r.workload,r.unit,r.aggregation,r.backend,r.os]);
     if(!referenceGroups.has(key))referenceGroups.set(key,[]);
-    referenceGroups.get(key).push(r);
+    referenceGroups.get(key).push(withCategory(r));
   }
   for(const [key,rows] of referenceGroups){const r=rows[0];result.push({id:'reference:'+key,label:r.datasetLabel||r.suite+' '+r.version+' · public reference',provider:r.provider||'Blender Open Data',note:r.note||'Public medians · mixed or unknown system conditions · not a controlled ranking.',reference:true,unit:r.unit,higherIsBetter:r.higherIsBetter??true,rows});}
   const keys=[...new Set(records.filter(r=>r.status==='measured').map(cohortKey))];
-  for(const key of keys){const rows=rank(records,key);if(!rows.length)continue;const r=rows[0];result.push({id:'strict:'+key,label:[r.suite+' '+r.version,r.workload,r.backend,r.configurationKey].join(' · '),reference:false,unit:r.unit,higherIsBetter:r.higherIsBetter,rows});}
+  for(const key of keys){const rows=rank(records,key).map(withCategory);if(!rows.length)continue;const r=rows[0];result.push({id:'strict:'+key,label:[r.suite+' '+r.version,r.workload,r.backend,r.configurationKey].join(' · '),reference:false,unit:r.unit,higherIsBetter:r.higherIsBetter,rows});}
   return result;
+}
+export function datasetGroup({id,rows}){
+  const key=id.toLowerCase().replace(/^reference:dataset:/,'');
+  const mlperf=key.includes('mlperf');
+  if(key.includes('2xcpu'))return 'CPU';
+  if(mlperf&&/8x|accelerator|gpu/.test(key))return 'Accelerator';
+  const accelerators=rows.filter(r=>r.category==='Accelerator'||(
+    (mlperf||/mlperf/i.test(r.suite))&&(r.acceleratorCount===8||/\b8x\b/i.test(`${r.configurationKey} ${r.deviceName}`))
+  ));
+  if(accelerators.length>rows.length/2)return 'Accelerator';
+  if(key.endsWith('-cpu')||key.includes('apple-cpu')||/(^|-)intel(?:-cpu\b|$)/.test(key)||
+    (key.includes('blender-single-')&&rows.some(r=>/^cpu$/i.test(r.backend))))return 'CPU';
+  return 'GPU';
+}
+export function bestDatasetForChips(datasets,chips,preferredGroup=''){
+  const ids=new Set(chips.map(c=>c.id));
+  const defaults=[/^mlperf-inf-6\.1(?:-|$)/,/^blender-5\.3-cpu$/,/^blender-5\.3-gpu$/];
+  const candidates=datasets.map(dataset=>({
+    dataset,
+    count:dataset.rows.filter(r=>ids.has(r.chipId)).length,
+    preferred:Number(datasetGroup(dataset)===preferredGroup),
+    priority:defaults.findIndex(pattern=>pattern.test(dataset.id.replace(/^reference:dataset:/,''))),
+  }));
+  candidates.sort((a,b)=>b.count-a.count||b.preferred-a.preferred||b.priority-a.priority);
+  return candidates[0]?.count?candidates[0].dataset:null;
 }
 export function visibleChips(chips,filters={}){
   return filterChips(chips,filters).filter(c=>!filters.family||c.family===filters.family);

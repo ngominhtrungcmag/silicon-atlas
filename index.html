@@ -35,6 +35,11 @@
     <section id="evolution" class="chart-section" aria-labelledby="chart-heading">
       <div class="toolbar">
         <div id="vendor-tabs" class="pills" role="group" aria-label="Filter by vendor"></div>
+        <div id="workload-tabs" class="pills" role="group" aria-label="Quick switch by hardware type">
+          <button type="button" data-workload="GPU" aria-pressed="false" disabled>GPU</button>
+          <button type="button" data-workload="CPU" aria-pressed="false" disabled>CPU</button>
+          <button type="button" data-workload="Accelerator" aria-pressed="false" disabled>AI Accelerator</button>
+        </div>
         <div class="pills modes" role="group" aria-label="Visualization mode">
           <button type="button" data-mode="benchmark" aria-pressed="true">Benchmark</button>
           <button type="button" data-mode="catalog" aria-pressed="false">Catalog</button>

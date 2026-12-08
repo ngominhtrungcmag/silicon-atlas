@@ -68,6 +68,7 @@ await page.screenshot({path:'artifacts/desktop-dark.png',fullPage:true});
 for(const width of [850,640,540,390]){
   await page.setViewportSize({width,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),`Unexpected page-level horizontal overflow at ${width}px`);
+  assert.ok(await page.locator('.toolbar').evaluate(n=>n.scrollWidth<=n.clientWidth+1),`Toolbar overflow at ${width}px`);
   assert.ok(await page.getByRole('link',{name:'Methodology',exact:true}).isVisible());
   assert.equal(await page.locator('#metric-field').evaluate(n=>getComputedStyle(n).gridColumn),width>540?'1 / -1':'auto');
   if(width<=640)assert.equal(await page.locator('#search').evaluate(n=>getComputedStyle(n).fontSize),'16px');
@@ -90,6 +91,31 @@ assert.ok(await page.locator('.atlas-row').evaluateAll(rows=>rows.every(row=>{
   return label.style.top===max.style.top&&bounds.left>max.getBoundingClientRect().right
     &&bounds.right<=row.getBoundingClientRect().right;
 })));
+assert.deepEqual(await page.locator('#metric optgroup').evaluateAll(groups=>groups.map(group=>group.label)),[
+  'GPU Rendering & Gaming','CPU Rendering & Inference','AI Accelerators (System-level)',
+]);
+await page.locator('#vendor-tabs [data-vendor=""]').click();
+await page.locator('#metric').selectOption('reference:dataset:blender-5.3-gpu');
+await page.locator('#category').selectOption('CPU');
+assert.equal(await page.locator('#metric').inputValue(),'reference:dataset:blender-5.3-cpu');
+assert.ok(await page.locator('#chart .score-point').count()>0);
+await page.locator('#category').selectOption('SoC');
+assert.equal(await page.locator('#metric').inputValue(),'reference:dataset:blender-5.3-cpu');
+await page.locator('[data-mode="catalog"]').click();
+const gpuShortcut=page.getByRole('button',{name:'GPU',exact:true});
+const cpuShortcut=page.getByRole('button',{name:'CPU',exact:true});
+await gpuShortcut.focus();
+await page.keyboard.press('Tab');
+assert.ok(await cpuShortcut.evaluate(n=>n.matches(':focus-visible')&&getComputedStyle(n).outlineStyle==='solid'));
+await page.keyboard.press('Enter');
+assert.equal(await cpuShortcut.getAttribute('aria-pressed'),'true');
+assert.equal(await page.locator('#category').inputValue(),'CPU');
+assert.ok(await page.locator('#chart .score-point').count()>0);
+const acceleratorShortcut=page.getByRole('button',{name:'AI Accelerator',exact:true});
+await acceleratorShortcut.click();
+assert.equal(await acceleratorShortcut.getAttribute('aria-pressed'),'true');
+assert.equal(await page.locator('#category').inputValue(),'Accelerator');
+assert.ok(await page.locator('#chart .score-point').count()>0);
 assert.deepEqual(errors,[]);
 console.log('Browser smoke passed');
 }finally{await browser.close();}
