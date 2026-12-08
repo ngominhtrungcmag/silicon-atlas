@@ -21,7 +21,7 @@ npm start
 
 Open http://localhost:8080. For GitHub Pages choose Settings → Pages → Deploy from a branch → main / (root). Deployment is not enabled by this commit.
 
-## Current scope (v0.2.2)
+## Current scope (v0.2.3)
 
 - Chart-first, generation matrix with original square chip tiles at left and aligned color-coded benchmark dots/range at right, vendor tabs, family/category/search filters, zero-based score axis, catalog mode, dynamic observations, full data table, comparison of up to four chips, CSV export and automatic/light/dark themes. Chart and comparison links retain filters and selections. No benchmark is invented for missing hardware.
 - 92 provisional catalog entries across Apple, Intel, AMD, NVIDIA and Qualcomm. Six entries have selected specification fields reviewed against vendor documentation; other metadata needs review.
@@ -33,5 +33,7 @@ Open http://localhost:8080. For GitHub Pages choose Settings → Pages → Deplo
 Project code license is pending maintainer selection. Third-party data rights are separate. Do not import or redistribute benchmark data without checking terms.
 
 ## UI design
+
+Uses Geist and Geist Mono via Google Fonts, a neutral editorial chart theme, and system font fallbacks. See [font credits](CREDITS.md#typography). No font binaries are committed.
 
 See [UI design notes](docs/UI-DESIGN.md) for the chart layout, independent design and reference-data boundaries.

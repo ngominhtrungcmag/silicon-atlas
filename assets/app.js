@@ -37,7 +37,7 @@ try{
   $('share').onclick=share;$('chart-share').onclick=share;$('clear').onclick=()=>{selected.clear();sync();render();};
   $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([csv(filtered())],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='silicon-atlas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   for(const s of sources){const card=el('article',undefined,'source-card');card.append(link(s.url,s.name),el('p',s.scope),el('p',s.status,'small'));$('source-list').append(card);}
-  const tierColors={Base:'#2784cc',Pro:'#ed7040',Max:'#1ca67d',Ultra:'#d79813','60 class':'#308bc6','70 class':'#e67635','80 class':'#1ca67d','90 class':'#bc8b13',Core:'#2784cc',Ryzen:'#d65d48',Other:'#7e8999'};
+  const tierColors={Base:'var(--tier-base)',Pro:'var(--tier-pro)',Max:'var(--tier-max)',Ultra:'var(--tier-ultra)','60 class':'var(--tier-base)','70 class':'var(--tier-pro)','80 class':'var(--tier-max)','90 class':'var(--tier-ultra)',Other:'var(--other)'};
   const tierMode=list=>{const families=new Set(list.map(c=>c.vendor+' / '+c.family));return families.size===1&&list.length>0&&(list[0].vendor==='Apple'||(list[0].vendor==='NVIDIA'&&list[0].family==='GeForce'));};
   const pointColor=(chip,byTier)=>byTier?(tierColors[displayTier(chip)]||tierColors.Other):'var(--'+(colors[chip.vendor]||'other')+')';
   function tile(chip,record,byTier){
