@@ -1,0 +1,132 @@
+[
+  {
+    "id": "apple-m1",
+    "name": "Apple M1",
+    "vendor": "Apple",
+    "family": "M-series",
+    "category": "SoC",
+    "year": 2020,
+    "source": "https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "apple-m2",
+    "name": "Apple M2",
+    "vendor": "Apple",
+    "family": "M-series",
+    "category": "SoC",
+    "year": 2022,
+    "source": "https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "apple-m3",
+    "name": "Apple M3",
+    "vendor": "Apple",
+    "family": "M-series",
+    "category": "SoC",
+    "year": 2023,
+    "source": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "apple-m4",
+    "name": "Apple M4",
+    "vendor": "Apple",
+    "family": "M-series",
+    "category": "SoC",
+    "year": 2024,
+    "source": "https://www.apple.com/newsroom/2024/05/apple-introduces-m4-chip/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "intel-14900k",
+    "name": "Core i9-14900K",
+    "vendor": "Intel",
+    "family": "Core",
+    "category": "CPU",
+    "year": 2023,
+    "source": "https://ark.intel.com/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "intel-285k",
+    "name": "Core Ultra 9 285K",
+    "vendor": "Intel",
+    "family": "Core Ultra",
+    "category": "CPU",
+    "year": 2024,
+    "source": "https://ark.intel.com/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "amd-7950x",
+    "name": "Ryzen 9 7950X",
+    "vendor": "AMD",
+    "family": "Ryzen",
+    "category": "CPU",
+    "year": 2022,
+    "source": "https://www.amd.com/en/products/specifications/processors.html",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "amd-9950x",
+    "name": "Ryzen 9 9950X",
+    "vendor": "AMD",
+    "family": "Ryzen",
+    "category": "CPU",
+    "year": 2024,
+    "source": "https://www.amd.com/en/products/specifications/processors.html",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "nvidia-4090",
+    "name": "GeForce RTX 4090",
+    "vendor": "NVIDIA",
+    "family": "GeForce",
+    "category": "GPU",
+    "year": 2022,
+    "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "nvidia-5090",
+    "name": "GeForce RTX 5090",
+    "vendor": "NVIDIA",
+    "family": "GeForce",
+    "category": "GPU",
+    "year": 2025,
+    "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "amd-7900xtx",
+    "name": "Radeon RX 7900 XTX",
+    "vendor": "AMD",
+    "family": "Radeon",
+    "category": "GPU",
+    "year": 2022,
+    "source": "https://www.amd.com/en/products/graphics/desktops/radeon.html",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "intel-a770",
+    "name": "Arc A770",
+    "vendor": "Intel",
+    "family": "Arc",
+    "category": "GPU",
+    "year": 2022,
+    "source": "https://ark.intel.com/",
+    "verification": "seed-review-required"
+  },
+  {
+    "id": "qualcomm-x-elite",
+    "name": "Snapdragon X Elite",
+    "vendor": "Qualcomm",
+    "family": "Snapdragon X",
+    "category": "SoC",
+    "year": 2024,
+    "source": "https://www.qualcomm.com/products/mobile/snapdragon/pcs-and-tablets",
+    "verification": "seed-review-required"
+  }
+]

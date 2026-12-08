@@ -1,0 +1,4 @@
+export function filterChips(chips,{query='',vendor='',category=''}={}){return chips.filter(c=>(!vendor||c.vendor===vendor)&&(!category||c.category===category)&&[c.name,c.family,c.vendor].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.year-a.year||a.name.localeCompare(b.name));}
+export function cohortKey(r){return JSON.stringify([r.suite,r.version,r.workload,r.unit,r.backend,r.aggregation,r.higherIsBetter,r.configurationKey]);}
+export function rank(records,key){return records.filter(r=>cohortKey(r)===key&&r.status==='measured'&&Number.isFinite(r.score)&&r.score>0).sort((a,b)=>a.higherIsBetter?b.score-a.score:a.score-b.score);}
+export function csv(chips){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';return ['id,name,vendor,family,category,year,source',...chips.map(c=>[c.id,c.name,c.vendor,c.family,c.category,c.year,c.source].map(q).join(','))].join('\n');}

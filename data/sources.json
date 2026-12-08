@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/download/",
+    "status": "Candidate — CC0 terms to confirm at ingestion",
+    "scope": "CPU/GPU rendering"
+  },
+  {
+    "name": "MLCommons",
+    "url": "https://mlcommons.org/benchmarks/",
+    "status": "Candidate — dataset-specific license review",
+    "scope": "AI training and inference"
+  },
+  {
+    "name": "OpenBenchmarking",
+    "url": "https://openbenchmarking.org/",
+    "status": "Candidate — redistribution review",
+    "scope": "CPU/GPU and development"
+  },
+  {
+    "name": "Geekbench Browser",
+    "url": "https://browser.geekbench.com/",
+    "status": "Reference only pending permission",
+    "scope": "CPU and compute"
+  },
+  {
+    "name": "llama.cpp",
+    "url": "https://github.com/ggml-org/llama.cpp",
+    "status": "Candidate — self-run benchmark",
+    "scope": "Local LLM"
+  },
+  {
+    "name": "Apple M-Chips Benchmarks",
+    "url": "https://bpetrynski.github.io/apple-m-chips-benchmarks/",
+    "status": "Inspiration only",
+    "scope": "Generation visualization"
+  }
+]
